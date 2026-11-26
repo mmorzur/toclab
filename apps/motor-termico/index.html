@@ -1,0 +1,2348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9fafc">
+<meta name="description" content="Simulador didáctico de un motor de gasolina de cuatro cilindros y del ciclo de Carnot directo.">
+<title>Motor de 4 cilindros en 3D · Laboratorio de Tecnología</title>
+<link rel="icon" href="assets/toclab-favicon.png" type="image/png">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#101b30;
+  --muted:#536176;
+  --blue:#255ce3;
+  --blue-hover:#194ccb;
+  --blue-tint:#eaf0ff;
+  --amber:#edae38;
+  --amber-ink:#865705;
+  --amber-tint:#fef0cd;
+  --paper:#f9fafc;
+  --panel:#fff;
+  --line:#dfe5ed;
+  --control-line:#a1afc3;
+  --error:#a13b32;
+  --radius:9px;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+button{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+.shell{width:min(1180px,calc(100% - 80px));margin:auto}
+.top{background:rgba(249,250,252,.97);border-bottom:1px solid var(--line)}
+.top .shell{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:16px;font-weight:800;letter-spacing:-.025em}
+.brand-mark{display:block;width:46px;height:46px;border-radius:50%;object-fit:contain;background:var(--panel)}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabs{display:flex;gap:clamp(12px,2.1vw,28px);align-self:stretch}
+.tab,.outline,.small,.phase-button,.cylinder,.part,.process{border:1px solid transparent;border-radius:5px;background:transparent}
+.tab{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-weight:650;font-size:14px;padding:3px 0 0}
+.tab:hover,.tab[aria-selected=true]{color:var(--blue)}
+.tab[aria-selected=true]{border-bottom-color:var(--blue)}
+.outline,.small{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);border-color:var(--line);padding:8px 12px;font-size:14px;font-weight:650;min-height:38px}
+.outline:hover,.small:hover,.cylinder:hover,.part:hover,.process:hover{border-color:var(--control-line);background:var(--blue-tint)}
+.outline[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+main.shell{padding-top:38px;padding-bottom:52px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px}
+.kicker{font:650 12px/1.6 var(--mono);letter-spacing:.12em;color:var(--blue);text-transform:uppercase;margin:0 0 12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,4.4vw,55px);letter-spacing:-.045em;line-height:1.12;font-weight:740}
+.title-accent{background:linear-gradient(transparent 75%,#f9d68b 75%,#f9d68b 96%,transparent 96%)}
+.subtitle{margin-top:10px;color:var(--muted);font-size:clamp(14px,1.5vw,16px)}
+.spec{white-space:nowrap;color:var(--muted);background:var(--amber-tint);border-left:3px solid var(--amber);border-radius:4px;padding:8px 13px;text-align:left;font-size:14px;line-height:1.45}
+.spec strong{display:block;color:var(--amber-ink);font:700 16px/1.45 var(--mono);margin-top:3px}
+.workbench{display:grid;grid-template-columns:minmax(0,2.22fr) minmax(310px,1fr);gap:16px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.025em}
+h3{font-size:16px;line-height:1.3;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.canvas-wrap{background:var(--ink);position:relative;margin:0 12px;border:1px solid #344057;border-radius:10px;overflow:hidden}
+#motor,#motor-3d{display:block;width:100%;aspect-ratio:840/396}
+#motor-3d{aspect-ratio:840/445}
+#motor-3d{cursor:grab;touch-action:none}
+#motor-3d.dragging{cursor:grabbing}
+#motor-3d:focus-visible{outline-offset:-3px}
+.scene-toolbar{position:absolute;z-index:1;inset:9px 9px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.scene-toolbar>div{display:flex;align-items:center;gap:3px;padding:3px;background:#101b30ed;border:1px solid #35435c;border-radius:9px;pointer-events:auto}
+.scene-toolbar button{border:1px solid transparent;border-radius:5px;background:transparent;color:#e8efff;padding:5px 8px;min-height:30px;font-size:13px;font-weight:700;white-space:nowrap}
+.scene-toolbar button:hover{background:#2a3b56}
+.scene-toolbar button[aria-pressed=true]{background:#eaf0ff;border-color:#9fbaff;color:var(--ink)}
+.scene-toolbar .camera-control{min-width:31px;padding:3px;display:grid;place-items:center;font-size:19px;line-height:1}
+.scene-toolbar .camera-control .icon{width:17px;height:17px}
+.camera-help,.fallback-note{position:absolute;left:11px;bottom:8px;padding:3px 7px;border-radius:5px;background:#101b30e8;color:#d9e3f6;font-size:12px;pointer-events:none}
+.camera-help .touch-text{display:none}
+@media(pointer:coarse){.camera-help .mouse-text{display:none}.camera-help .touch-text{display:inline}}
+@media(max-width:580px){#motor-3d{aspect-ratio:1.62}.scene-toolbar{inset:6px 6px auto}.scene-toolbar button{font-size:12px}.camera-help,.fallback-note{left:6px;bottom:5px;font-size:11px}}
+.cylinders{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px}
+.cylinder{border-color:var(--line);background:var(--paper);color:var(--ink);padding:7px 4px;font-size:14px;font-weight:680;white-space:nowrap;min-height:37px}
+.cyl-phase{display:block;color:var(--phase-color);font-size:12px;font-weight:620}
+.cylinder[aria-pressed=true],.part[aria-pressed=true]{background:var(--blue-tint);border-color:var(--blue);color:var(--blue-hover)}
+.parts-panel{padding:13px 16px 16px;border-top:1px solid var(--line)}
+.parts-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.part{font-size:14px;padding:5px 9px;border-color:var(--line);background:var(--paper)}
+.parts-panel p{font-size:14px;color:var(--muted)}
+.controls{border-top:1px solid var(--line);padding:12px 16px 11px}
+.transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.play{background:var(--blue);border:1px solid var(--blue);color:white;border-radius:5px;min-width:115px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:760;padding:6px 11px;font-size:14px}
+.play:hover{background:var(--blue-hover)}
+.play .icon{width:16px;height:16px}
+.small .icon{width:16px;height:16px}
+.speed-label{margin-left:auto;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+select{color:var(--ink);padding:6px 8px;border:1px solid var(--control-line);border-radius:7px;background:var(--panel);font-size:14px}
+.angle-line{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:9px}
+.angle-line label{font-size:14px;color:var(--muted)}
+.angle-line output{color:var(--blue);font-variant-numeric:tabular-nums;font-weight:760;font-size:19px}
+.slider{--range:linear-gradient(90deg,#1a68a8,#6852a3,#c0770c,#68788c);appearance:none;display:block;width:100%;height:20px;margin:0;cursor:ew-resize;background:transparent}
+.slider::-webkit-slider-runnable-track{height:7px;border-radius:5px;background:var(--range)}
+.slider::-moz-range-track{height:7px;border-radius:5px;background:var(--range)}
+.slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-4.5px;border:2px solid var(--panel);border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.slider::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--panel);border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ticks{margin:0 2px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.inspector{display:flex;flex-direction:column}
+.inspector .card-head{border-bottom:1px solid var(--line)}
+.inspector .card-head span{font-size:13px;color:var(--muted)}
+.reading{padding:15px 16px 12px}
+.reading-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border-radius:5px;background:var(--paper);color:var(--phase-color);border:1px solid var(--phase-color);font-size:13px;font-weight:740}
+.badge::before,.dot{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+#local-angle{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+#phase-description{margin:10px 0 12px;color:var(--muted);font-size:14px;min-height:63px}
+.status-list{margin:0}
+.status-row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0;font-size:14px}
+.status-row dt{color:var(--muted)}
+.status-row dd{margin:0;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.geometry-readout{display:grid;gap:2px;margin:12px 0 0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.geometry-readout strong{color:var(--blue);font-size:14px}
+.status-row .open{color:var(--blue)}
+.phase-nav{padding:12px 16px 15px;border-top:1px solid var(--line);margin-top:auto}
+.phase-nav h3{margin-bottom:9px}
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.phase-button{border-color:var(--line);background:var(--panel);display:flex;align-items:center;gap:7px;padding:8px;font-size:13px;font-weight:680;text-align:left;min-height:38px}
+.phase-button .dot{color:var(--phase-color)}
+.phase-button:hover,.phase-button[aria-pressed=true]{border-color:var(--phase-color);color:var(--phase-color);background:var(--blue-tint)}
+.cycle-strip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 20px;margin:16px 0 23px;padding:13px 17px}
+.cycle-strip p{color:var(--muted);font-size:14px}
+.cycle-strip strong{color:var(--ink)}
+.fire-order{white-space:nowrap;color:var(--amber-ink);font:700 16px/1.5 var(--mono)}
+.graph-layout,.lab-layout,.challenge-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:16px;align-items:start}
+.graph-card .card-head small{color:var(--muted);font-size:13px}
+#pv{display:block;width:100%;aspect-ratio:620/310}
+.graph-note{padding:10px 16px 15px;color:var(--muted);font-size:14px;min-height:55px}
+.processes{padding:16px;display:grid;gap:7px}
+.processes h2{margin:0 0 5px}
+.processes-list{display:grid;gap:7px}
+.process{display:flex;align-items:center;gap:10px;text-align:left;border-color:var(--line);background:var(--panel);padding:8px 10px;width:100%;font-size:14px}
+.process[aria-pressed=true]{border-color:var(--phase-color);background:var(--blue-tint)}
+.process-index{white-space:nowrap;color:var(--phase-color);font-size:15px;font-weight:760;min-width:39px}
+.process b,.process small{display:block}
+.process small{color:var(--muted);font-size:13px}
+.page-title{margin-bottom:17px}
+.page-title p{color:var(--muted);margin-top:4px}
+.panel-pad{padding:19px}
+#geometry-explanation{margin:-8px 0 20px}
+.input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0 20px}
+.field label{display:block;font-size:14px;color:var(--ink);margin-bottom:5px}
+.input-addon{display:flex;align-items:center;border:1px solid var(--control-line);border-radius:8px;background:var(--panel);overflow:hidden}
+.input-addon:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.input-addon input{width:100%;min-width:0;background:transparent;border:0;color:var(--ink);padding:9px 6px 9px 11px;font-variant-numeric:tabular-nums}
+.input-addon input:focus-visible{outline:none}
+.input-addon span{padding-right:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.input-addon:has(input:invalid){border-color:var(--error)}
+.input-message{color:var(--error);font-size:14px;margin-top:10px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.metric{min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.metric strong{display:block;color:var(--blue);font-weight:760;font-size:clamp(20px,2.2vw,28px);line-height:1.25;font-variant-numeric:tabular-nums}
+.metric .metric-unit{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+.metric dt{font-size:14px;color:var(--muted)}
+.metric dd{margin:3px 0 0}
+.metric small{display:block;font:12px/1.5 var(--mono);color:var(--muted);margin-top:4px}
+.compression-calculator{border-block:1px solid var(--line);padding:16px 0;margin-bottom:18px}
+.compression-calculator h4{margin:0;font-size:15px}
+.compression-calculator .input-grid{grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:end;margin-bottom:12px}
+.compression-choice select{width:100%;min-height:44px}
+.compression-result{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 18px}
+.compression-result strong{color:var(--ink);font-size:16px}
+.compression-result output{color:var(--blue);font-size:22px;font-weight:760;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.compression-result p{width:100%;color:var(--muted);font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.compression-calculator .footnote{margin-top:9px}
+@media(max-width:1100px){.compression-calculator .input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.compression-choice{grid-column:1/-1}}
+.footnote{font-size:14px;color:var(--muted);margin-top:13px}
+.carnot-layout{align-items:stretch}
+.carnot-options{display:flex;align-items:center;gap:9px;padding:0 16px 10px;color:var(--ink);font-size:14px}
+.carnot-options input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+.carnot-chart,.carnot-cylinder{display:block;width:100%;height:auto}
+.carnot-chart text,.carnot-cylinder text{fill:var(--muted);font-family:inherit}
+.carnot-chart .axis-label,.carnot-chart .node-label{fill:var(--ink);font-weight:740}
+.carnot-chart .node-label{paint-order:stroke;stroke:var(--panel);stroke-width:4;stroke-linejoin:round}
+.carnot-chart .node-label.is-current{fill:var(--blue)}
+.carnot-chart path,.carnot-chart line{stroke-linecap:round;stroke-linejoin:round}
+.carnot-side{display:flex;flex-direction:column}
+.carnot-side .reading{padding-top:8px}
+.carnot-side .badge{font-size:14px}
+#carnot-description{margin:9px 0 12px;color:var(--muted);font-size:14px}
+.carnot-controls{padding:12px 16px 14px;border-top:1px solid var(--line)}
+.carnot-controls .slider{--range:#a7bafa}
+.carnot-controls .play .icon{fill:currentColor}
+.carnot-phases{margin-top:16px}
+.carnot-phases .processes-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.carnot-phases .footnote{margin-top:5px}
+.carnot-phases details{margin-top:3px}
+.carnot-phases .process[data-auxiliary]{border-style:dashed}
+@media(max-width:780px){.carnot-phases .processes-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:490px){.carnot-phases .processes-list{grid-template-columns:1fr}}
+details{border:1px solid var(--line);border-radius:8px;margin-top:12px;background:var(--paper)}
+summary{cursor:pointer;font-weight:700;padding:10px 13px;font-size:14px}
+details p{padding:0 13px 12px;color:var(--muted);font-size:14px}
+.challenge-layout{grid-template-columns:repeat(3,minmax(0,1fr))}
+.challenge-layout .card{height:100%}
+.challenge-layout h3{font-size:20px;margin:0 0 8px}
+.challenge-layout .card>p{font-size:15px;color:var(--muted)}
+.challenge-layout .card .kicker{font-size:12px;color:var(--blue);margin-bottom:4px}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer p{margin-top:3px}
+@media(max-width:1000px){.workbench{grid-template-columns:minmax(0,1.8fr) minmax(272px,1fr);gap:12px}.reading{padding:12px}.phase-nav{padding:11px 12px}.card-head{padding:12px}.spec{display:none}}
+@media(max-width:900px){.shell{width:calc(100% - 40px)}}
+@media(max-width:780px){.workbench,.graph-layout,.lab-layout,.challenge-layout{grid-template-columns:1fr}.top .shell{flex-wrap:wrap;padding-top:9px;gap:5px}.tabs{order:3;width:100%;justify-content:center;gap:8px}.tab{flex:1;padding:8px 2px}.top .outline{margin-left:auto}.hero{margin-bottom:20px}main.shell{padding-top:24px}.reading-top{justify-content:flex-start}.reading{padding:12px 15px}.phase-nav{padding:12px 15px}.phase-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#phase-description{min-height:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.cyl-phase{font-size:11px}}
+@media(max-width:490px){.shell{width:calc(100% - 28px)}.top .outline span{display:none}.canvas-wrap{margin:0 6px}.cylinders{padding:8px 6px;gap:4px}.cylinder{font-size:12px}.speed-label{margin-left:0}.phase-grid{grid-template-columns:1fr 1fr}.cycle-strip{grid-template-columns:1fr}.cycle-strip strong{font-size:14px}.card-head h2{font-size:18px}.outline{font-size:13px}.footnote{font-size:13px}.phase-nav h3{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="shell">
+    <div class="brand">
+      <img class="brand-mark" src="assets/toclab-icon.png" width="46" height="46" alt="">
+      <span>Laboratorio del motor</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones del simulador">
+      <button class="tab" id="tab-simulacion" type="button" role="tab" aria-selected="true" aria-controls="simulacion">Simulación</button>
+      <button class="tab" id="tab-carnot" type="button" role="tab" aria-selected="false" aria-controls="carnot" tabindex="-1">Carnot</button>
+      <button class="tab" id="tab-magnitudes" type="button" role="tab" aria-selected="false" aria-controls="magnitudes" tabindex="-1">Magnitudes</button>
+      <button class="tab" id="tab-retos" type="button" role="tab" aria-selected="false" aria-controls="retos" tabindex="-1">Retos de aula</button>
+    </nav>
+    <button class="outline" id="fullscreen" type="button" aria-label="Pantalla completa"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg><span>Pantalla completa</span></button>
+  </div>
+</header>
+<main class="shell">
+  <div class="hero" id="motor-hero">
+    <div>
+      <p class="kicker">Máquinas térmicas · 2.º de Bachillerato</p>
+      <h1>Motor de <span class="title-accent">4 cilindros</span></h1>
+      <p class="subtitle">Motor de gasolina en línea · Cuatro tiempos · Encendido por chispa</p>
+    </div>
+    <div class="spec">Un ciclo completo<strong>720° · 2 vueltas</strong></div>
+  </div>
+  <section id="simulacion" role="tabpanel" aria-labelledby="tab-simulacion">
+    <div class="workbench">
+      <section class="card" aria-labelledby="motor-title">
+        <div class="card-head">
+          <h2 id="motor-title">Motor en 3D</h2>
+          <button class="outline" id="toggle-parts" type="button" aria-expanded="false" aria-pressed="false" aria-controls="part-panel">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Explorar piezas
+          </button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="motor-3d" width="840" height="445" tabindex="0" role="img" aria-label="Motor 3D interactivo. Usa las flechas del teclado para girar, más y menos para acercar o alejar e Inicio para restablecer la vista."></canvas>
+          <canvas id="motor" width="840" height="375" role="img" aria-label="Esquema animado de cuatro cilindros en línea. La fase del cilindro seleccionado aparece en el panel." hidden></canvas>
+          <div class="scene-toolbar" id="scene-toolbar" role="group" aria-label="Controles de la vista 3D">
+            <div role="group" aria-label="Tipo de vista">
+              <button id="view-section" type="button" aria-pressed="true">En sección</button>
+              <button id="view-exterior" type="button" aria-pressed="false">Exterior</button>
+            </div>
+            <div role="group" aria-label="Cámara">
+              <button class="camera-control" id="camera-minus" type="button" aria-label="Alejar vista" title="Alejar vista">−</button>
+              <button class="camera-control" id="camera-plus" type="button" aria-label="Acercar vista" title="Acercar vista">+</button>
+              <button class="camera-control" id="camera-reset" type="button" aria-label="Restablecer vista" title="Restablecer vista">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6"/></svg>
+              </button>
+            </div>
+          </div>
+          <p class="camera-help" id="camera-help"><span class="mouse-text">Arrastra para girar · Rueda o +/− para acercar</span><span class="touch-text">Arrastra para girar · Pellizca para acercar</span></p>
+          <p class="fallback-note" id="fallback-note" role="status" hidden>No se pudo iniciar la vista 3D. Se muestra el esquema 2D sin escala.</p>
+        </div>
+        <div class="cylinders" aria-label="Seleccionar cilindro">
+          <button class="cylinder" type="button" data-cylinder="0" aria-pressed="true">Cilindro 1<span class="cyl-phase" aria-hidden="true"></span></button>
+          <button class="cylinder" type="button" data-cylinder="1" aria-pressed="false">Cilindro 2<span class="cyl-phase" aria-hidden="true"></span></button>
+          <button class="cylinder" type="button" data-cylinder="2" aria-pressed="false">Cilindro 3<span class="cyl-phase" aria-hidden="true"></span></button>
+          <button class="cylinder" type="button" data-cylinder="3" aria-pressed="false">Cilindro 4<span class="cyl-phase" aria-hidden="true"></span></button>
+        </div>
+        <div class="parts-panel" id="part-panel" hidden>
+          <div class="parts-list" id="parts-list" aria-label="Piezas del motor"></div>
+          <p id="part-description" aria-live="polite"></p>
+        </div>
+        <div class="controls">
+          <div class="transport">
+            <button class="play" id="play" type="button"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="m6 4 10 6-10 6Z" fill="currentColor"/></svg><span id="play-label">Reproducir</span></button>
+            <button class="small" id="back-step" type="button" aria-label="Retroceder 15 grados">−15°</button>
+            <button class="small" id="next-step" type="button" aria-label="Avanzar 15 grados">+15°</button>
+            <button class="small" id="reset" type="button" aria-label="Volver a cero grados" title="Volver a 0°"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6"/></svg></button>
+            <label class="speed-label" for="speed">Velocidad visual
+              <select id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+            </label>
+          </div>
+          <div class="angle-line"><label for="angle">Giro del cigüeñal</label><output id="angle-value" for="angle">36°</output></div>
+          <input class="slider" id="angle" type="range" min="0" max="720" step="1" value="36">
+          <div class="ticks" aria-hidden="true"><span>0°</span><span>180°</span><span>360°</span><span>540°</span><span>720°</span></div>
+        </div>
+      </section>
+      <aside class="card inspector" aria-labelledby="cylinder-title">
+        <div class="card-head"><h2 id="cylinder-title">Cilindro 1</h2><span>Estado instantáneo</span></div>
+        <div class="reading">
+          <div class="reading-top"><span id="phase-badge" class="badge">Admisión</span><span id="local-angle"></span></div>
+          <p id="phase-description"></p>
+          <dl class="status-list">
+            <div class="status-row"><dt>Pistón</dt><dd id="piston-direction"></dd></div>
+            <div class="status-row"><dt>Válvula de admisión</dt><dd id="intake-state"></dd></div>
+            <div class="status-row"><dt>Válvula de escape</dt><dd id="exhaust-state"></dd></div>
+            <div class="status-row"><dt>Bujía</dt><dd id="spark-state"></dd></div>
+            <div class="status-row"><dt>Volumen instantáneo</dt><dd id="cylinder-volume"></dd></div>
+          </dl>
+          <p class="geometry-readout"><strong id="engine-shape"></strong><span id="engine-dimensions"></span></p>
+        </div>
+        <div class="phase-nav"><h3>Ir a un tiempo</h3><div id="phase-buttons" class="phase-grid"></div></div>
+      </aside>
+    </div>
+    <div class="card cycle-strip">
+      <p><strong>Orden de encendido</strong> · Una chispa por cilindro y ciclo, con 180° entre encendidos sucesivos.</p>
+      <span class="fire-order" aria-label="Uno, tres, cuatro, dos">1 · 3 · 4 · 2</span>
+    </div>
+    <div class="graph-layout">
+      <section class="card graph-card" aria-labelledby="graph-title">
+        <div class="card-head"><h2 id="graph-title">Diagrama p–V</h2><small>Ciclo Otto ideal</small></div>
+        <canvas id="pv" width="620" height="310" role="img" aria-label="Diagrama presión–volumen del ciclo Otto ideal. Dos curvas adiabáticas unidas por las líneas verticales de aporte y cesión de calor."></canvas>
+        <p class="graph-note" id="graph-note"></p>
+      </section>
+      <section class="card processes" aria-labelledby="process-title">
+        <h2 id="process-title">Transformaciones</h2>
+        <div id="process-buttons" class="processes-list"></div>
+        <p class="footnote">El ciclo ideal representa una masa de gas fija. La admisión y el escape se observan en el esquema mecánico.</p>
+      </section>
+    </div>
+  </section>
+  <section id="carnot" role="tabpanel" aria-labelledby="tab-carnot" hidden>
+    <div class="hero">
+      <div>
+        <p class="kicker">Máquinas térmicas · 2.º de Bachillerato</p>
+        <h1>Ciclo de <span class="title-accent">Carnot directo</span></h1>
+        <p class="subtitle">Sigue el pistón y el intercambio de calor a lo largo del diagrama p–V.</p>
+      </div>
+    </div>
+    <div class="graph-layout carnot-layout">
+      <section class="card" aria-labelledby="carnot-chart-title">
+        <div class="card-head"><h2 id="carnot-chart-title">Diagrama p–V</h2></div>
+        <label class="carnot-options"><input type="checkbox" id="carnot-auxiliary" checked> Mostrar admisión y escape</label>
+        <svg class="carnot-chart" id="carnot-chart" viewBox="0 0 580 300" role="img" aria-label="Diagrama de presión y volumen del ciclo de Carnot directo.">
+          <g id="carnot-axes"></g>
+          <path id="carnot-area" fill="var(--blue)" fill-opacity=".13"></path>
+          <g id="carnot-curves"></g>
+          <g id="carnot-nodes"></g>
+          <circle id="carnot-marker" r="5" fill="var(--panel)" stroke-width="3"></circle>
+        </svg>
+        <div class="carnot-controls">
+          <div class="transport">
+            <button class="play" id="carnot-play" type="button"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path id="carnot-play-icon" d="m6 4 10 6-10 6Z"/></svg><span id="carnot-play-label">Reproducir</span></button>
+            <button class="small" id="carnot-previous" type="button">Fase anterior</button>
+            <button class="small" id="carnot-next" type="button">Fase siguiente</button>
+            <button class="small" id="carnot-reset" type="button">Reiniciar</button>
+          </div>
+          <div class="angle-line"><label for="carnot-position">Posición en la secuencia</label></div>
+          <input class="slider" id="carnot-position" type="range" min="0" max="6" step=".01" value="0">
+        </div>
+      </section>
+      <section class="card carnot-side" aria-labelledby="carnot-cylinder-title">
+        <div class="card-head"><h2 id="carnot-cylinder-title">Cilindro y pistón</h2></div>
+        <svg class="carnot-cylinder" viewBox="0 0 340 222" role="img" aria-label="Esquema animado del pistón y de las válvulas de admisión y escape.">
+          <path d="M32 58h102v20m72 0V58h102" fill="none" stroke="#d6e0ed" stroke-width="15" stroke-linejoin="round"/>
+          <text id="carnot-inlet-label" x="33" y="42" font-size="14">Admisión</text>
+          <text id="carnot-outlet-label" x="307" y="42" font-size="14" text-anchor="end">Escape</text>
+          <rect id="carnot-gas" x="106" y="82" width="128" height="23" fill="var(--blue)" fill-opacity=".17"/>
+          <path d="M101 196V77h24m18 0h54m18 0h24v119" fill="none" stroke="#68788c" stroke-width="8" stroke-linejoin="round"/>
+          <g id="carnot-cylinder-guides"></g>
+          <path id="carnot-heat" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+          <g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path id="carnot-inlet-flow" d="M35 58h99v33m-6-7 6 7 6-7" stroke="var(--blue)"/>
+            <path id="carnot-outlet-flow" d="M206 91V58h98m-7-6 7 6-7 6" stroke="#536176"/>
+          </g>
+          <path id="carnot-inlet-valve" d="M126 74h16" stroke="#536176" stroke-width="6" stroke-linecap="round"/>
+          <path id="carnot-outlet-valve" d="M198 74h16" stroke="#536176" stroke-width="6" stroke-linecap="round"/>
+          <g id="carnot-piston">
+            <rect x="160" y="6" width="20" height="40" rx="4" fill="#68788c"/>
+            <rect x="104" y="0" width="132" height="16" rx="3" fill="#bac9dc"/>
+            <path d="M106 5h128m-128 6h128" stroke="#536176" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="reading">
+          <div class="reading-top"><span id="carnot-badge" class="badge"></span></div>
+          <p id="carnot-description"></p>
+          <dl class="status-list">
+            <div class="status-row"><dt>Movimiento del pistón</dt><dd id="carnot-direction"></dd></div>
+            <div class="status-row"><dt>Válvula de admisión</dt><dd id="carnot-inlet"></dd></div>
+            <div class="status-row"><dt>Válvula de escape</dt><dd id="carnot-outlet"></dd></div>
+            <div class="status-row"><dt>Masa de gas en el cilindro</dt><dd id="carnot-mass"></dd></div>
+            <div class="status-row"><dt>Intercambio de calor</dt><dd id="carnot-heat-status"></dd></div>
+            <div class="status-row"><dt>Volumen relativo <i>V</i>/<i>V</i>₁</dt><dd id="carnot-volume"></dd></div>
+            <div class="status-row"><dt>Presión absoluta</dt><dd id="carnot-pressure"></dd></div>
+            <div class="status-row"><dt>Temperatura del gas</dt><dd id="carnot-temperature"></dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+    <section class="card processes carnot-phases" aria-labelledby="carnot-phases-title">
+      <h2 id="carnot-phases-title">Fases</h2>
+      <div id="carnot-phase-buttons" class="processes-list"></div>
+      <p class="footnote">El lazo horario 1 → 2 → 3 → 4 → 1 se recorre con ambas válvulas cerradas y masa fija. El área sombreada representa el trabajo neto que entrega el gas.</p>
+      <p class="footnote" id="carnot-auxiliary-note">La admisión 0 → 1 y el escape 1 → 0 comparten el tramo discontinuo de <strong>1 bar</strong>, próximo a la presión atmosférica. En esta aproximación, sus trabajos de desplazamiento tienen igual magnitud y signo contrario.</p>
+      <details>
+        <summary>Relación con el motor Otto de cuatro tiempos</summary>
+        <p>La admisión lleva el pistón del PMS al PMI, y el escape lo devuelve del PMI al PMS. En un motor real, al abrirse el escape la presión cae primero con poca variación de volumen. La diferencia entre las presiones de admisión y escape forma el lazo de bombeo.</p>
+        <p>El Otto ideal modela el aporte y la cesión de calor a volumen constante. En Carnot, el aporte y la cesión ocurren a temperatura constante en contacto con los focos caliente y frío.</p>
+      </details>
+    </section>
+  </section>
+  <section id="magnitudes" role="tabpanel" aria-labelledby="tab-magnitudes" hidden>
+    <div class="page-title"><h2>Banco de pruebas</h2><p>Cambia la geometría y los datos del ensayo para calcular las magnitudes del motor.</p></div>
+    <div class="lab-layout">
+      <section class="card panel-pad" aria-labelledby="data-title">
+        <h3 id="data-title">Geometría del motor</h3>
+        <div class="input-grid">
+          <div class="field"><label for="bore">Diámetro del cilindro <b>D</b></label><div class="input-addon"><input id="bore" type="number" min="40" max="150" step="any" value="80" required><span>mm</span></div></div>
+          <div class="field"><label for="stroke">Carrera del pistón <b>L</b></label><div class="input-addon"><input id="stroke" type="number" min="40" max="160" step="any" value="92" required><span>mm</span></div></div>
+          <div class="field"><label for="compression">Relación de compresión <b>r</b></label><div class="input-addon"><input id="compression" type="number" min="2" max="25" step="any" value="10" required><span>∶ 1</span></div></div>
+        </div>
+        <p class="footnote" id="geometry-explanation" aria-live="polite"></p>
+        <section class="compression-calculator" aria-labelledby="compression-calculator-title">
+          <h4 id="compression-calculator-title">Cilindrada y relación de compresión</h4>
+          <div class="input-grid">
+            <div class="field compression-choice">
+              <label for="compression-target">Magnitud que quieres calcular</label>
+              <select id="compression-target">
+                <option value="compression">Relación de compresión (r)</option>
+                <option value="unit">Cilindrada unitaria (Vᵤ)</option>
+                <option value="chamber">Volumen de cámara (Vcc)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calculator-unit">Cilindrada unitaria <b>Vᵤ</b></label>
+              <div class="input-addon"><input id="calculator-unit" type="number" min="0" step="any" value="450" required><span>cm³</span></div>
+            </div>
+            <div class="field">
+              <label for="calculator-chamber">Volumen de cámara <b>Vcc</b></label>
+              <div class="input-addon"><input id="calculator-chamber" type="number" min="0" step="any" value="50" required><span>cm³</span></div>
+            </div>
+            <div class="field" hidden>
+              <label for="calculator-compression">Relación de compresión <b>r</b></label>
+              <div class="input-addon"><input id="calculator-compression" type="number" min="1" step="any" value="10" required disabled><span>∶ 1</span></div>
+            </div>
+          </div>
+          <div class="metric compression-result">
+            <strong id="compression-result-label"></strong>
+            <output id="compression-result" aria-labelledby="compression-result-label"></output>
+            <p id="compression-formula"></p>
+          </div>
+          <p id="compression-message" class="input-message" role="status" hidden></p>
+          <p class="footnote"><strong>Vᵤ</strong> es el volumen barrido por un pistón entre el PMS y el PMI. <strong>Vcc</strong> es el volumen que queda en el cilindro en el PMS.</p>
+        </section>
+        <h3>Punto de funcionamiento</h3>
+        <div class="input-grid">
+          <div class="field"><label for="rpm">Régimen de giro <b>n</b></label><div class="input-addon"><input id="rpm" type="number" min="0" max="20000" step="any" value="3000" required><span>rpm</span></div></div>
+          <div class="field"><label for="torque">Par motor <b>M</b></label><div class="input-addon"><input id="torque" type="number" min="0" max="2000" step="any" value="150" required><span>N·m</span></div></div>
+          <div class="field"><label for="fuel">Consumo volumétrico <b>q</b></label><div class="input-addon"><input id="fuel" type="number" min="0" max="500" step="any" value="15" required><span>L/h</span></div></div>
+          <div class="field"><label for="density">Densidad del combustible <b>ρ</b></label><div class="input-addon"><input id="density" type="number" min=".5" max="1.5" step="any" value=".75" required><span>kg/L</span></div></div>
+          <div class="field"><label for="pci">Poder calorífico inferior <b>PCI</b></label><div class="input-addon"><input id="pci" type="number" min="10" max="60" step="any" value="43.5" required><span>MJ/kg</span></div></div>
+        </div>
+        <button class="outline" id="reset-data" type="button">Restablecer valores iniciales</button>
+        <p class="input-message" id="input-message" role="status" hidden></p>
+        <p class="footnote">El par y el consumo se introducen como datos de un mismo punto de ensayo. El régimen usado en los cálculos es independiente de la velocidad de la animación.</p>
+      </section>
+      <section class="card panel-pad" aria-labelledby="metrics-title">
+        <h3 id="metrics-title">Resultados calculados</h3>
+        <dl class="metrics" id="metrics"></dl>
+        <p class="footnote" id="energy-note"></p>
+      </section>
+    </div>
+  </section>
+  <section id="retos" role="tabpanel" aria-labelledby="tab-retos" hidden>
+    <div class="page-title"><h2>Retos de aula</h2><p>Formula una hipótesis, compruébala en el simulador y justifica tu respuesta.</p></div>
+    <div class="challenge-layout">
+      <article class="card panel-pad">
+        <p class="kicker">Observa el mecanismo</p><h3>Dos pistones, dos fases</h3>
+        <p>Reinicia el giro a 0°. Localiza los dos pistones que están en el PMS. ¿En qué tiempo entra cada uno? Explica cómo pueden ocupar la misma altura y actuar de forma diferente.</p>
+        <details><summary>Comprobar respuesta</summary><p>Los cilindros 1 y 4 están en el PMS. El 1 empieza la admisión y el 4 inicia la expansión tras el encendido. Sus manivelas tienen la misma posición, pero sus ciclos están desfasados una vuelta del cigüeñal.</p></details>
+      </article>
+      <article class="card panel-pad">
+        <p class="kicker">Interpreta el ciclo</p><h3>Cuatro chispas en dos vueltas</h3>
+        <p>Empieza a 360°. Avanza con el deslizador hasta el siguiente encendido y continúa hasta completar la secuencia. ¿En qué cilindros aparecen las chispas y cuántos grados separan dos chispas consecutivas?</p>
+        <details><summary>Comprobar respuesta</summary><p>A 360° enciende el 1, a 540° el 3, a 720° (0° del ciclo siguiente) el 4 y a 180° el 2. Hay 180° entre encendidos. Cada cilindro vuelve a encender 720° después.</p></details>
+      </article>
+      <article class="card panel-pad">
+        <p class="kicker">Calcula como en PAU</p><h3>Ensayo del motor</h3>
+        <p>Un motor 4T de 4 cilindros tiene D = 80 mm, L = 90 mm y r = 10. Da 110 N·m a 2 750 rpm y consume 9,5 L/h. Con ρ = 0,80 kg/L y PCI = 41,7 MJ/kg, calcula la cilindrada total, V<sub>cc</sub>, la potencia útil, el consumo específico y el rendimiento.</p>
+        <details><summary>Comprobar respuesta</summary><p>V<sub>T</sub> = 1 809,6 cm³. V<sub>cc</sub> = 50,3 cm³ por cilindro. P = 31,68 kW. Consumo específico = 239,92 g/(kW·h). Rendimiento = 35,98 %. El motor recibe 88,03 kW de potencia química.</p></details>
+      </article>
+    </div>
+  </section>
+  <footer>
+    <p id="motor-footer">La vista 3D usa el diámetro como referencia de escala y ajusta la carrera al cociente D/L. La cámara de combustión y las demás piezas son esquemáticas. Modelo didáctico con apertura de válvulas en los puntos muertos y encendido en el PMS de compresión. El destello se prolonga unos grados para que se pueda ver.</p>
+    <p id="carnot-footer" hidden>Modelo de gas ideal. Foco caliente a 600 K y foco frío a 480 K. Se usa γ = 1,4 para las adiabáticas. Referencia de aula · Donostiarra, <cite>Tecnología e Ingeniería II</cite>, «El ciclo de Carnot».</p>
+    <p id="motor-references">Referencias de aula · Donostiarra, <cite>Tecnología e Ingeniería II</cite>, pp. 103–104 · Ponencia de Tecnología e Ingeniería II, <cite>Relación de problemas</cite>, bloque de máquinas térmicas, problemas 1 y 2.</p>
+  </footer>
+</main>
+<script>
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+const cycle = 720;
+const offsets = [0, 180, 540, 360];
+const rodRatio = 3.8;
+const linerRadius3D = .805;
+const linerBoreFraction = .83;
+const crownOffset3D = .154;
+const nominalPistonHeight3D = .56;
+const crankWebRadius3D = .179;
+const counterweightRadius3D = .252;
+const counterweightOffset3D = .57;
+const referenceDeck3D = 2.36;
+const referenceCrankRadius = .42;
+const sparkWindow = 7;
+const chartPalette = {
+  ink:"#101b30", muted:"#536176", paper:"#f9fafc", white:"#ffffff",
+  line:"#dfe5ed", axes:"#68788c", work:"#255ce312"
+};
+const phaseInk = {intake:"#255ce3", compression:"#6852a3", expansion:"#865705", exhaust:"#536176"};
+const phases = [
+  {name:"Admisión", color:"#60d7fa", ink:phaseInk.intake, down:true, intake:true, exhaust:false,
+    desc:"El cigüeñal arrastra el pistón hacia el PMI. La mezcla de aire y combustible entra por la válvula de admisión."},
+  {name:"Compresión", color:"#bda6ff", ink:phaseInk.compression, down:false, intake:false, exhaust:false,
+    desc:"El pistón sube con las dos válvulas cerradas. Disminuye el volumen de la mezcla y aumentan su presión y temperatura."},
+  {name:"Expansión", color:"#ffc16d", ink:phaseInk.expansion, down:true, intake:false, exhaust:false,
+    desc:"Una chispa inicia la combustión cerca del PMS. Los gases empujan el pistón hacia el PMI y transmiten trabajo al cigüeñal."},
+  {name:"Escape", color:"#a5b7cc", ink:phaseInk.exhaust, down:false, intake:false, exhaust:true,
+    desc:"El pistón sube y expulsa los gases quemados a través de la válvula de escape."}
+];
+const transformations = [
+  {pair:"1 → 2", name:"Compresión adiabática", detail:"Disminuye V y aumenta p.", note:"El gas se comprime sin intercambio de calor en este modelo ideal.", color:phases[1].ink},
+  {pair:"2 → 3", name:"Aporte de calor isócoro", detail:"V permanece en su mínimo.", note:"El aporte de calor idealizado eleva la presión a volumen constante. Se asocia a la combustión cerca del PMS.", color:"#ac4b21"},
+  {pair:"3 → 4", name:"Expansión adiabática", detail:"Aumenta V y disminuye p.", note:"El gas se expande y realiza trabajo sin intercambio de calor en este modelo ideal.", color:phases[2].ink},
+  {pair:"4 → 1", name:"Cesión de calor isócora", detail:"V permanece en su máximo.", note:"La masa fija de gas del Otto ideal cede calor a volumen constante hasta recuperar el estado 1.", color:phases[0].ink}
+];
+const parts = [
+  {name:"Culata", key:"head", desc:"Cierra los cilindros por arriba y aloja los conductos de admisión y escape, las válvulas y la bujía."},
+  {name:"Válvulas", key:"valves", desc:"Abren o cierran el paso de los gases. El sistema de distribución las sincroniza con el cigüeñal. En un motor 4T, el árbol de levas da una vuelta por cada dos del cigüeñal."},
+  {name:"Bujía", key:"spark", desc:"Genera la chispa que inicia la combustión de la mezcla de aire y gasolina."},
+  {name:"Cilindro", key:"liner", desc:"Guía el pistón. El diámetro interior del cilindro y la carrera del pistón determinan la cilindrada unitaria."},
+  {name:"Pistón", key:"piston", desc:"Se desplaza entre el punto muerto superior (PMS) y el punto muerto inferior (PMI). Esa distancia es la carrera. Las guías PMS y PMI marcan las posiciones extremas de la cara superior."},
+  {name:"Biela", key:"rod", desc:"Une el pistón a la muñequilla del cigüeñal y transmite las fuerzas entre las dos piezas."},
+  {name:"Cigüeñal", key:"crank", desc:"Con las bielas, transforma el movimiento alternativo de los pistones en rotación. Los cuatro cilindros comparten un cigüeñal."}
+];
+const defaults = {bore:80, stroke:92, compression:10, rpm:3000, torque:150, fuel:15, density:.75, pci:43.5};
+const dataInputs = Object.fromEntries(Object.keys(defaults).map(id => [id,byId(id)]));
+const number = new Intl.NumberFormat("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2});
+const integer = new Intl.NumberFormat("es-ES",{maximumFractionDigits:0});
+const decimal = new Intl.NumberFormat("es-ES",{maximumFractionDigits:3});
+const state = {angle:36, playing:false, selected:0, part:null, partsOpen:false, process:null, panel:"simulacion", geometry:{...defaults}};
+let animation = 0;
+let lastFrame = null;
+let lastSnapshot = "";
+let lastGraphNote = "";
+
+const mod = (value, base) => ((value % base) + base) % base;
+const localAngle = (angle, index) => mod(angle + offsets[index], cycle);
+const phaseIndex = (angle) => Math.floor(angle / 180);
+const rad = (angle) => angle * Math.PI / 180;
+
+function travel(angle) {
+  const a = rad(angle);
+  const sin = Math.sin(a);
+  return (1 - Math.cos(a) + rodRatio - Math.sqrt(rodRatio ** 2 - sin ** 2)) / 2;
+}
+
+function engineLayout({bore,stroke}) {
+  // Use the liner bore as the model scale. The crank pin still follows a circle.
+  const visualBore=2*linerRadius3D*linerBoreFraction;
+  const visualStroke=visualBore*stroke/bore;
+  const crankRadius=visualStroke/2;
+  const crownAtPms=crankRadius*(1+rodRatio)+crownOffset3D;
+  const crownAtPmi=crownAtPms-visualStroke;
+  const deck=crownAtPms+.19;
+  const caseGrowth=Math.max(0,crankRadius-referenceCrankRadius);
+  // Limit the skirt on very short strokes so it clears the crankshaft at the PMI.
+  const crankEnvelope=Math.max(crankRadius+crankWebRadius3D,counterweightOffset3D*crankRadius+counterweightRadius3D);
+  const pistonHeight=Math.min(nominalPistonHeight3D,crownAtPmi-crankEnvelope-.04);
+  return {
+    visualStroke,crankRadius,crownAtPms,crownAtPmi,deck,pistonHeight,
+    headShift:deck-referenceDeck3D,linerBottom:crownAtPmi-2*pistonHeight/3,
+    linerTop:deck-.005,caseGrowth
+  };
+}
+
+function strokeCategory(ratio) {
+  return ratio<1?"Subcuadrado":ratio>1?"Supercuadrado":"Cuadrado";
+}
+
+function clearanceVolume(unit, compression) {
+  return unit / (compression - 1);
+}
+
+function volumes(geometry) {
+  const unit = Math.PI * (geometry.bore / 10) ** 2 * (geometry.stroke / 10) / 4;
+  const chamber = clearanceVolume(unit, geometry.compression);
+  return {unit, chamber, total:unit * 4, max:unit + chamber};
+}
+
+function measurements(data) {
+  const rotation = Math.PI * 2 * data.rpm / 60;
+  const power = data.torque * rotation / 1000;
+  const mass = data.fuel * data.density;
+  const chemical = mass * data.pci / 3.6;
+  const cyclesPerSecond = data.rpm / 120;
+  return {
+    ...volumes(data), ratio:data.bore/data.stroke, rotation, power, chemical,
+    efficiency:chemical > 0 ? power / chemical * 100 : null,
+    specific:power > 0 && data.fuel > 0 ? mass * 1000 / power : null,
+    work:cyclesPerSecond > 0 ? power / cyclesPerSecond : null,
+    fires:cyclesPerSecond * 4
+  };
+}
+
+const phaseButtons = phases.map((phase, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "phase-button";
+  button.style.setProperty("--phase-color",phase.ink);
+  button.innerHTML = '<span class="dot" aria-hidden="true"></span>' + phase.name;
+  button.addEventListener("click",() => seek(mod(index * 180 + (index === 2 ? 0 : 90) - offsets[state.selected],cycle)));
+  byId("phase-buttons").append(button);
+  return button;
+});
+
+const partButtons = parts.map((part) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "part";
+  button.textContent = part.name;
+  button.addEventListener("click",() => setPart(part.key));
+  button.setAttribute("aria-pressed","false");
+  byId("parts-list").append(button);
+  return button;
+});
+
+const processButtons = transformations.map((process, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "process";
+  button.style.setProperty("--phase-color",process.color);
+  button.innerHTML = '<span class="process-index">' + process.pair + '</span><span><b>' + process.name + '</b><small>' + process.detail + '</small></span>';
+  button.addEventListener("click",() => {
+    const target = [270,360,450,540][index];
+    seek(mod(target - offsets[state.selected],cycle));
+    state.process = index;
+    render();
+  });
+  byId("process-buttons").append(button);
+  return button;
+});
+
+const setPressed = (button,value) => button.setAttribute("aria-pressed",String(value));
+const cylinderButtons = Array.from(document.querySelectorAll("[data-cylinder]"));
+
+function selectCylinder(index) {
+  state.selected = index;
+  state.process = null;
+  cylinderButtons.forEach((button,i) => setPressed(button,index === i));
+  render();
+}
+
+function setPart(key) {
+  state.part = key;
+  if (key && engine3D) engine3D.showExterior(false);
+  partButtons.forEach((button,index) => setPressed(button,parts[index].key === key));
+  const part = parts.find(item => item.key === key);
+  byId("part-description").textContent = part ? part.desc : "Selecciona una pieza para destacarla en el cilindro de referencia.";
+  render();
+}
+
+function setParts(open) {
+  state.partsOpen = open;
+  const toggle = byId("toggle-parts");
+  toggle.setAttribute("aria-expanded",String(open));
+  setPressed(toggle,open);
+  byId("part-panel").hidden = !open;
+  setPart(open ? state.part : null);
+}
+
+function setPlayback(playing) {
+  state.playing = playing;
+  byId("play-label").textContent = playing ? "Pausar" : "Reproducir";
+  byId("play-icon").setAttribute("d",playing ? "M6 4h3v12H6zm6 0h3v12h-3z" : "m6 4 10 6-10 6Z");
+  cancelAnimationFrame(animation);
+  lastFrame = null;
+  if (playing) {
+    if (state.angle === cycle) state.angle = 0;
+    state.process = null;
+    animation = requestAnimationFrame(animate);
+  }
+}
+
+function animate(time) {
+  const elapsed = lastFrame === null ? 0 : Math.min((time - lastFrame) / 1000,.06);
+  lastFrame = time;
+  state.angle = mod(state.angle + elapsed * 90 * Number(byId("speed").value),cycle);
+  render();
+  animation = requestAnimationFrame(animate);
+}
+
+function seek(angle) {
+  setPlayback(false);
+  state.process = null;
+  state.angle = angle;
+  render();
+}
+
+function step(delta) {
+  const next = Math.floor(state.angle) + delta;
+  seek(next < 0 || next > cycle ? mod(next,cycle) : next);
+}
+
+byId("play").addEventListener("click",() => setPlayback(!state.playing));
+byId("back-step").addEventListener("click",() => step(-15));
+byId("next-step").addEventListener("click",() => step(15));
+byId("reset").addEventListener("click",() => seek(0));
+byId("angle").addEventListener("input",event => seek(Number(event.target.value)));
+byId("toggle-parts").addEventListener("click",() => setParts(!state.partsOpen));
+cylinderButtons.forEach((button,index) => button.addEventListener("click",() => selectCylinder(index)));
+
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function switchTab(tab) {
+  state.panel = tab.getAttribute("aria-controls");
+  const carnotVisible = state.panel === "carnot";
+  byId("motor-hero").hidden = carnotVisible;
+  byId("motor-footer").hidden = carnotVisible;
+  byId("motor-references").hidden = carnotVisible;
+  byId("carnot-footer").hidden = !carnotVisible;
+  for (const item of tabs) {
+    const active = item === tab;
+    item.setAttribute("aria-selected",String(active));
+    item.tabIndex = active ? 0 : -1;
+    byId(item.getAttribute("aria-controls")).hidden = !active;
+  }
+  if (state.panel === "simulacion") render();
+  else setPlayback(false);
+  if (!carnotVisible) carnot.pause();
+}
+tabs.forEach((tab,index) => {
+  tab.addEventListener("click",() => switchTab(tab));
+  tab.addEventListener("keydown",event => {
+    const keys = ["ArrowLeft","ArrowRight","Home","End"];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : mod(index + (event.key === "ArrowRight" ? 1 : -1),tabs.length);
+    tabs[next].focus();
+    switchTab(tabs[next]);
+  });
+});
+
+const fullscreen = byId("fullscreen");
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener("click",async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.title = "Esta vista no admite pantalla completa.";
+  }
+});
+document.addEventListener("fullscreenchange",() => {
+  const label = document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa";
+  fullscreen.setAttribute("aria-label",label);
+  fullscreen.querySelector("span").textContent = label;
+});
+
+const metricSpecs = [
+  ["total","Cilindrada total","cm³","Vₜ = 4 · Vᵤ"],
+  ["unit","Cilindrada unitaria","cm³","Vᵤ = π · D² · L / 4 (D y L en cm)"],
+  ["chamber","Volumen de cámara en el PMS","cm³","Vcc = Vᵤ / (r − 1)"],
+  ["max","Volumen en el PMI","cm³","Vₘₐₓ = Vᵤ + Vcc"],
+  ["ratio","Relación diámetro/carrera","","D/L"],
+  ["rotation","Velocidad angular","rad/s","ω = 2π · n / 60"],
+  ["power","Potencia útil","kW","P = M · ω / 1 000"],
+  ["work","Trabajo útil por ciclo","kJ","W = P / (n / 120)"],
+  ["chemical","Potencia química","kW","Pq = q · ρ · PCI / 3,6"],
+  ["efficiency","Rendimiento útil","%","η = 100 · P / Pq"],
+  ["specific","Consumo específico","g/(kW·h)","ce = 1 000 · q · ρ / P"],
+  ["fires","Encendidos del motor","s⁻¹","4 · n / (2 · 60)"]
+];
+
+const metricOutputs = new Map(metricSpecs.map(([key,name,unit,formula]) => {
+  const div = document.createElement("div");
+  div.className = "metric";
+  div.innerHTML = '<dt>' + name + '</dt><dd><strong><span>—</span> <span class="metric-unit">' + unit + '</span></strong><small>' + formula + '</small></dd>';
+  byId("metrics").append(div);
+  return [key,div.querySelector("strong span")];
+}));
+
+function updateMeasurements() {
+  const data = {};
+  for (const [id,input] of Object.entries(dataInputs)) {
+    data[id] = input.validity.valid ? input.valueAsNumber : NaN;
+  }
+  for (const key of ["bore","stroke","compression"]) {
+    if (Number.isFinite(data[key])) state.geometry[key] = data[key];
+  }
+  const invalid = Object.values(data).some(value => !Number.isFinite(value));
+  const calc = measurements(data);
+  const geometry=state.geometry;
+  const modelRatio=geometry.bore/geometry.stroke;
+  byId("engine-shape").textContent=strokeCategory(modelRatio);
+  byId("engine-dimensions").textContent="D "+decimal.format(geometry.bore)+" mm · L "+decimal.format(geometry.stroke)+" mm · D/L "+number.format(modelRatio);
+  byId("geometry-explanation").textContent=Number.isFinite(calc.ratio)
+    ? strokeCategory(calc.ratio)+" · "+(calc.ratio<1
+      ? "La carrera es mayor que el diámetro."
+      : calc.ratio>1 ? "El diámetro es mayor que la carrera." : "El diámetro y la carrera son iguales.")
+    : "Introduce un diámetro y una carrera válidos para calcular D/L.";
+  for (const [key,element] of metricOutputs) {
+    element.textContent = Number.isFinite(calc[key]) ? number.format(calc[key]) : "—";
+  }
+  const inconsistent = (calc.chemical === 0 && calc.power > 0) || calc.efficiency > 100;
+  byId("input-message").hidden = !invalid && !inconsistent;
+  byId("input-message").textContent = invalid
+    ? "Revisa los campos resaltados. Los resultados que dependen de esos datos aparecen con un guion."
+    : inconsistent ? "Datos incompatibles: la potencia útil supera la potencia química suministrada." : "";
+  byId("energy-note").textContent = calc.chemical === 0 || calc.power === 0
+    ? "El cálculo del rendimiento requiere potencia química mayor que cero. El consumo específico se muestra cuando hay potencia útil y consumo."
+    : "La potencia útil y el rendimiento corresponden al punto de ensayo. El diagrama p–V representa un ciclo ideal.";
+  if (state.panel === "simulacion") render();
+}
+
+Object.values(dataInputs).forEach(input => input.addEventListener("input",updateMeasurements));
+
+const compressionTarget = byId("compression-target");
+const calculatorFields = {
+  unit:byId("calculator-unit"),
+  chamber:byId("calculator-chamber"),
+  compression:byId("calculator-compression")
+};
+const compressionCalculations = {
+  compression:{
+    label:"Relación de compresión", formula:"r = (Vᵤ + Vcc) / Vcc", units:"∶ 1", minimum:1,
+    inputs:["unit", "chamber"], calculate:(unit, chamber) => 1 + unit / chamber,
+    substitute:(unit, chamber) => `(${unit} + ${chamber}) / ${chamber}`
+  },
+  unit:{
+    label:"Cilindrada unitaria", formula:"Vᵤ = (r − 1) · Vcc", units:"cm³", minimum:0,
+    inputs:["compression", "chamber"], calculate:(compression, chamber) => (compression - 1) * chamber,
+    substitute:(compression, chamber) => `(${compression} − 1) · ${chamber} cm³`
+  },
+  chamber:{
+    label:"Volumen de cámara", formula:"Vcc = Vᵤ / (r − 1)", units:"cm³", minimum:0,
+    inputs:["unit", "compression"], calculate:clearanceVolume,
+    substitute:(unit, compression) => `${unit} cm³ / (${compression} − 1)`
+  }
+};
+
+function formatCalculation(value) {
+  if (value > 1 && value < 1.001) return String(value).replace(".",",");
+  if (value < .001 || value >= 1e8) return value.toExponential(3).replace(".",",");
+  return decimal.format(value);
+}
+
+function updateCompressionCalculator() {
+  const target = compressionTarget.value;
+  const calculation = compressionCalculations[target];
+  const result = byId("compression-result");
+  const formula = byId("compression-formula");
+  const message = byId("compression-message");
+  for (const [quantity, input] of Object.entries(calculatorFields)) {
+    input.disabled = quantity === target;
+    input.closest(".field").hidden = input.disabled;
+    input.setCustomValidity("");
+  }
+  let problem = "";
+  const values = calculation.inputs.map(quantity => {
+    const input = calculatorFields[quantity];
+    const value = input.valueAsNumber;
+    if (!Number.isFinite(value)) {
+      input.setCustomValidity("Introduce un valor numérico en cada campo.");
+    } else if (value <= compressionCalculations[quantity].minimum) {
+      input.setCustomValidity(quantity === "compression" ? "Introduce una relación de compresión mayor que 1." : "Introduce un volumen mayor que 0.");
+    }
+    if (!input.validity.valid && !problem) problem = input.validationMessage;
+    return value;
+  });
+  const calculated = calculation.calculate(...values);
+  if (!problem && (!Number.isFinite(calculated) || calculated <= calculation.minimum)) {
+    problem = "El resultado queda fuera del intervalo de cálculo.";
+  }
+  byId("compression-result-label").textContent = calculation.label;
+  result.value = problem ? "—" : `${formatCalculation(calculated)} ${calculation.units}`;
+  if (!problem) calculatorFields[target].value = String(calculated);
+  formula.textContent = problem ? calculation.formula : `${calculation.formula} = ${calculation.substitute(...values.map(formatCalculation))}`;
+  message.textContent = problem;
+  message.hidden = !problem;
+}
+
+compressionTarget.addEventListener("change", updateCompressionCalculator);
+Object.values(calculatorFields).forEach(input => input.addEventListener("input", updateCompressionCalculator));
+byId("reset-data").addEventListener("click",() => {
+  for (const [id,initial] of Object.entries(defaults)) dataInputs[id].value = initial;
+  for (const input of Object.values(calculatorFields)) input.value = input.defaultValue;
+  compressionTarget.value = "compression";
+  updateMeasurements();
+  updateCompressionCalculator();
+});
+updateCompressionCalculator();
+
+const motor = byId("motor");
+const motor3d = byId("motor-3d");
+let engine3D = null;
+const pv = byId("pv");
+const motorCtx = motor.getContext("2d");
+const pvCtx = pv.getContext("2d");
+
+function sizeCanvas(canvas,ctx,width,height) {
+  const density = Math.min(window.devicePixelRatio || 1,2);
+  const actualWidth = Math.max(1,Math.round(canvas.clientWidth * density));
+  const actualHeight = Math.max(1,Math.round(canvas.clientHeight * density));
+  if (canvas.width !== actualWidth || canvas.height !== actualHeight) {
+    canvas.width = actualWidth;
+    canvas.height = actualHeight;
+  }
+  ctx.setTransform(actualWidth / width,0,0,actualHeight / height,0,0);
+}
+
+function roundRect(ctx,x,y,w,h,r,fill,stroke,lineWidth=1) {
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  if (fill) {ctx.fillStyle=fill;ctx.fill();}
+  if (stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke();}
+}
+
+function line(ctx,points,stroke,width=1) {
+  ctx.beginPath();
+  points.forEach(([x,y],index) => index === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.strokeStyle=stroke;
+  ctx.lineWidth=width;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.stroke();
+}
+
+function circle(ctx,x,y,r,fill,stroke,width=1) {
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,2*Math.PI);
+  if (fill) {ctx.fillStyle=fill;ctx.fill();}
+  if (stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+}
+
+function label(ctx,text,x,y,{color="#d7e4f4",size=14,weight=650,align="left"}={}) {
+  ctx.fillStyle=color;
+  ctx.font=weight + " " + size + "px system-ui, sans-serif";
+  ctx.textAlign=align;
+  ctx.textBaseline="middle";
+  ctx.fillText(text,x,y);
+}
+
+function gradient(ctx,x1,y1,x2,y2,stops) {
+  const fill=ctx.createLinearGradient(x1,y1,x2,y2);
+  stops.forEach(([pos,color]) => fill.addColorStop(pos,color));
+  return fill;
+}
+
+function bolt(ctx,x,y,r=4) {
+  circle(ctx,x,y,r,"#27394e","#7288a3",.8);
+  line(ctx,[[x-1.5,y+1],[x+1.5,y-1]],"#8c9fb4",.9);
+}
+
+function arrow(ctx,x,y,direction,color,length=14) {
+  const end = y + length * direction;
+  line(ctx,[[x,y],[x,end],[x-4,end-5*direction]],color,1.8);
+  line(ctx,[[x,end],[x+4,end-5*direction]],color,1.8);
+}
+
+const centerX = [143,328,512,697];
+const shaftY = 289;
+const crankRadius = 34;
+const topPinY = shaftY - crankRadius * (1 + rodRatio);
+const pistonStroke = 2 * crankRadius;
+const deck = 94;
+const highlights = {
+  head:(ctx,x,y,joint) => roundRect(ctx,x-64,61,128,34,5,null,"#f9d68b",2),
+  valves:(ctx,x,y,joint) => {
+    roundRect(ctx,x-45,59,33,53,5,null,"#f9d68b",2);
+    roundRect(ctx,x+12,59,33,53,5,null,"#f9d68b",2);
+  },
+  spark:(ctx,x,y,joint) => roundRect(ctx,x-13,49,26,55,6,null,"#f9d68b",2),
+  liner:(ctx,x,y,joint) => {
+    roundRect(ctx,x-54,94,11,118,3,null,"#f9d68b",2);
+    roundRect(ctx,x+43,94,11,118,3,null,"#f9d68b",2);
+  },
+  piston:(ctx,x,y,joint) => roundRect(ctx,x-43,y-17,86,32,4,null,"#f9d68b",2),
+  rod:(ctx,x,y,joint) => line(ctx,[[x,y],[joint.x,joint.y]],"#edae38",3),
+  crank:(ctx,x,y,joint) => {
+    roundRect(ctx,54,shaftY-11,714,22,8,null,"#f9d68b",2);
+    circle(ctx,joint.x,joint.y,13,null,"#f9d68b",2);
+  }
+};
+
+function drawValve(ctx,x,side,open,color,phaseAngle) {
+  const mouth=x+side*28;
+  const pipeStart=x+side*58;
+  const pipeEnd=x+side*37;
+  line(ctx,[[pipeStart,55],[pipeEnd,55],[mouth,68],[mouth,87]],"#29435b",15);
+  line(ctx,[[pipeStart,55],[pipeEnd,55],[mouth,68],[mouth,87]],"#101d2c",9);
+  if (open) {
+    const points = side<0 ? [[pipeStart,55],[pipeEnd,55],[mouth,68],[mouth,88]] : [[mouth,88],[mouth,68],[pipeEnd,55],[pipeStart,55]];
+    line(ctx,points,color+"aa",2.5);
+    const direction = side<0 ? 1 : -1;
+    const flow = mod(phaseAngle,38) / 38;
+    circle(ctx,mouth,68+20*(direction>0?flow:1-flow),2.9,color);
+    line(ctx,[[pipeStart-5,51],[pipeStart,55],[pipeStart-5,59]],color,1.5);
+  }
+  const height=open?9:0;
+  line(ctx,[[mouth,72+height],[mouth,deck+height]],open?color:"#a7bdce",3);
+  line(ctx,[[mouth-10,deck+height],[mouth+10,deck+height]],open?color:"#8da5ba",4.5);
+  line(ctx,[[mouth-11,deck],[mouth-7,deck]],"#546a82",2);
+  line(ctx,[[mouth+7,deck],[mouth+11,deck]],"#546a82",2);
+}
+
+function drawSparkPlug(ctx,x,firing) {
+  roundRect(ctx,x-6,54,12,25,3,"#c5d6e6","#eff7ff");
+  line(ctx,[[x-7,60],[x+7,60]],"#718ba6",2);
+  roundRect(ctx,x-8,74,16,9,2,"#5f768e","#a9bcd1");
+  line(ctx,[[x,83],[x,96],[x+4,96]],"#abbfd2",2.1);
+  if (!firing) return;
+  const glow=ctx.createRadialGradient(x,99,1,x,99,29);
+  glow.addColorStop(0,"#ffe4aeb0");
+  glow.addColorStop(1,"#ffc16100");
+  circle(ctx,x,99,29,glow);
+  line(ctx,[[x+5,96],[x-4,103],[x+3,104],[x-1,114]],"#fff5c7",3.2);
+  line(ctx,[[x-9,99],[x-18,103]],"#ffc16d",1.5);
+  line(ctx,[[x+10,101],[x+18,105]],"#ffc16d",1.5);
+}
+
+function drawCylinder(ctx,index,angle) {
+  const x=centerX[index];
+  const a=localAngle(angle,index);
+  const phase=phases[phaseIndex(a)];
+  const selected=index===state.selected;
+  const t=rad(a);
+  const pinY=topPinY + pistonStroke*travel(a);
+  const crown=pinY-16;
+  const joint={x:x+crankRadius*Math.sin(t),y:shaftY-crankRadius*Math.cos(t)};
+  const firing=a>=360 && a<360+sparkWindow;
+
+  if (selected) {
+    roundRect(ctx,x-78,14,156,351,9,"#255ce32b","#6d8fcf",1.3);
+    line(ctx,[[x-69,15],[x+69,15]],"#9fbaff",2);
+  }
+  label(ctx,"CILINDRO " + (index+1),x,35,{color:selected?"#f9d68b":"#d0dcee",size:15,weight:760,align:"center"});
+
+  roundRect(ctx,x-55,90,110,124,4,"#121d2b","#40536a",1.3);
+  const wall=gradient(ctx,x-55,0,x-43,0,[[0,"#32465e"],[.55,"#899fb2"],[1,"#4f647a"]]);
+  roundRect(ctx,x-54,92,11,120,2,wall,"#607890",1);
+  roundRect(ctx,x+43,92,11,120,2,wall,"#607890",1);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x-42,deck,84,Math.max(0,crown-deck));
+  ctx.clip();
+  const gas=gradient(ctx,x,deck,x,Math.max(deck+1,crown),[[0,phase.color+"98"],[.64,phase.color+"48"],[1,phase.color+"20"]]);
+  ctx.fillStyle=gas;
+  ctx.fillRect(x-42,deck,84,crown-deck);
+  for (let i=0;i<20;i++) {
+    const px=x-38+mod(i*25.19 + 2*Math.sin(i+a*.046),75);
+    const py=deck+mod(i*.173 +(phase.down?1:-1)*a*.0025,1)*(crown-deck);
+    circle(ctx,px,py,1.05+(i%3)*.24,phase.color+(i%3?"92":"e4"));
+  }
+  ctx.restore();
+
+  roundRect(ctx,x-65,62,130,32,4,gradient(ctx,x,62,x,94,[[0,"#647994"],[.3,"#425671"],[1,"#263b52"]]),"#7890ab",1);
+  line(ctx,[[x-60,65],[x+60,65]],"#a1b5ca80",1);
+  bolt(ctx,x-56,79);
+  bolt(ctx,x+56,79);
+  drawValve(ctx,x,-1,phase.intake,phases[0].color,a);
+  drawValve(ctx,x,1,phase.exhaust,phases[3].color,a);
+  drawSparkPlug(ctx,x,firing);
+
+  const crankMetal=gradient(ctx,x-25,shaftY,x+25,shaftY,[[0,"#3e5471"],[.52,"#7892ae"],[1,"#314761"]]);
+  circle(ctx,x,shaftY,26,crankMetal,"#6c86a2",1.2);
+  line(ctx,[[x,shaftY],[joint.x,joint.y]],"#2c4058",23);
+  line(ctx,[[x,shaftY],[joint.x,joint.y]],"#728ba8",17);
+  circle(ctx,x,shaftY,10,"#293c53","#8da3bb",1.3);
+  bolt(ctx,x,shaftY,4);
+
+  line(ctx,[[x,pinY],[joint.x,joint.y]],"#23354a",16);
+  line(ctx,[[x,pinY],[joint.x,joint.y]],"#7d91aa",11);
+  line(ctx,[[x,pinY],[joint.x,joint.y]],"#b3c3d6",3.2);
+  circle(ctx,joint.x,joint.y,13,"#59718d","#a0b5cc",1.3);
+  circle(ctx,joint.x,joint.y,7,"#263b52","#15273b",1.2);
+  bolt(ctx,joint.x,joint.y,3.6);
+
+  const piston=gradient(ctx,x-42,crown,x+42,crown,[[0,"#657994"],[.22,"#b8c9dc"],[.52,"#8ba0b7"],[.78,"#a0b4cb"],[1,"#566d88"]]);
+  roundRect(ctx,x-42,crown,84,31,3,piston,"#d5e5f2",1.1);
+  line(ctx,[[x-40,crown+6],[x+40,crown+6]],"#122439",2.1);
+  line(ctx,[[x-40,crown+11],[x+40,crown+11]],"#364b65",2);
+  circle(ctx,x,pinY+3,6.5,"#435a77","#d1dfed",1);
+
+  if (a % 180 >= 1) arrow(ctx,x+68,134,phase.down?1:-1,phase.color);
+  const labelSizes=[103,128,119,85];
+  const tagWidth=labelSizes[phaseIndex(a)];
+  roundRect(ctx,x-tagWidth/2,338,tagWidth,24,5,phase.color+"1a",phase.color+"66",1);
+  label(ctx,phase.name,x,350,{color:phase.color,align:"center",size:15,weight:750});
+
+  if (selected && state.part) highlights[state.part](ctx,x,pinY,joint);
+}
+
+function drawMotor() {
+  const ctx=motorCtx;
+  sizeCanvas(motor,ctx,840,375);
+  ctx.clearRect(0,0,840,375);
+  ctx.fillStyle=gradient(ctx,0,0,0,375,[[0,"#1c2940"],[.56,"#142239"],[1,"#101b30"]]);
+  ctx.fillRect(0,0,840,375);
+  for (let x=20;x<840;x+=20) line(ctx,[[x,0],[x,375]],"#6d89a916",.7);
+  for (let y=20;y<375;y+=20) line(ctx,[[0,y],[840,y]],"#6d89a916",.7);
+  roundRect(ctx,62,203,716,115,9,"#15223585","#32475b",1);
+  const axle=gradient(ctx,0,shaftY-10,0,shaftY+11,[[0,"#7187a0"],[.36,"#3c526f"],[.67,"#273a54"],[1,"#142239"]]);
+  roundRect(ctx,49,shaftY-9,736,18,7,axle,"#778da2",1);
+  for (const x of [68,235,420,606,765]) {
+    roundRect(ctx,x-7,shaftY-15,14,30,4,"#4d6682","#8a9fb4",1);
+    line(ctx,[[x,shaftY-12],[x,shaftY+12]],"#364d67",1);
+  }
+  for (let i=0;i<4;i++) drawCylinder(ctx,i,state.angle);
+  ctx.save();
+  ctx.setLineDash([3,4]);
+  line(ctx,[[28,topPinY-16],[67,topPinY-16]],"#93aabf",1);
+  line(ctx,[[28,topPinY-16+pistonStroke],[67,topPinY-16+pistonStroke]],"#93aabf",1);
+  ctx.restore();
+  if (motor.clientWidth>=545) {
+    label(ctx,"PMS",24,topPinY-26,{color:"#adbed1",size:12});
+    label(ctx,"PMI",24,topPinY-26+pistonStroke,{color:"#adbed1",size:12});
+  }
+}
+
+motor.addEventListener("click",event => {
+  const r = motor.getBoundingClientRect();
+  const x = (event.clientX-r.left)/r.width*840;
+  const y = (event.clientY-r.top)/r.height*375;
+  const index = centerX.findIndex(center => Math.abs(x-center)<79);
+  if (index>=0 && y>=14 && y<=358) selectCylinder(index);
+});
+motor.addEventListener("pointermove",event => {
+  const r=motor.getBoundingClientRect();
+  const x=(event.clientX-r.left)/r.width*840;
+  motor.style.cursor=centerX.some(center => Math.abs(x-center)<79)?"pointer":"default";
+});
+
+function createDepthLayer() {
+  const surface=document.createElement("canvas");
+  const context=surface.getContext("2d");
+  if (!context) throw new Error("No se pudo crear la capa 3D.");
+  let image;
+  let pixels;
+  let depth;
+  let width=0;
+  let height=0;
+  let scaleX=1;
+  let scaleY=1;
+
+  function begin(frameWidth,frameHeight,density) {
+    const ratio=Math.min(Math.max(density,1.25),1.5,1200/frameWidth,560/frameHeight);
+    const nextWidth=Math.max(1,Math.round(frameWidth*ratio));
+    const nextHeight=Math.max(1,Math.round(frameHeight*ratio));
+    if (width!==nextWidth || height!==nextHeight) {
+      width=surface.width=nextWidth;
+      height=surface.height=nextHeight;
+      image=context.createImageData(width,height);
+      pixels=image.data;
+      depth=new Float32Array(width*height);
+    } else {
+      pixels.fill(0);
+      depth.fill(0);
+    }
+    scaleX=width/frameWidth;
+    scaleY=height/frameHeight;
+  }
+
+  function blend(offset,r,g,b,alpha) {
+    const under=(1-alpha)*pixels[offset+3]/255;
+    const combined=alpha+under;
+    pixels[offset]=(r*alpha+pixels[offset]*under)/combined;
+    pixels[offset+1]=(g*alpha+pixels[offset+1]*under)/combined;
+    pixels[offset+2]=(b*alpha+pixels[offset+2]*under)/combined;
+    pixels[offset+3]=combined*255;
+  }
+
+  function span(y,left,right,nearLeft,nearRight,[r,g,b],alpha) {
+    const first=Math.max(0,Math.ceil(left-.5));
+    const last=Math.min(width,Math.ceil(right-.5));
+    if (first>=last) return;
+    const step=(nearRight-nearLeft)/(right-left);
+    let reciprocal=nearLeft+(first+.5-left)*step;
+    let pixel=y*width+first;
+    if (alpha===1) {
+      for (let x=first;x<last;x++,pixel++,reciprocal+=step) {
+        if (reciprocal<=depth[pixel]) continue;
+        depth[pixel]=reciprocal;
+        const offset=pixel*4;
+        pixels[offset]=r;
+        pixels[offset+1]=g;
+        pixels[offset+2]=b;
+        pixels[offset+3]=255;
+      }
+    } else {
+      for (let x=first;x<last;x++,pixel++,reciprocal+=step) {
+        if (reciprocal>depth[pixel]) blend(pixel*4,r,g,b,alpha);
+      }
+    }
+  }
+
+  function face({xy,reciprocalDepth},rgb,alpha=1) {
+    // Each face is convex. Interpolate reciprocal camera depth across its pixels.
+    let top=Infinity;
+    let bottom=-Infinity;
+    for (let i=1;i<xy.length;i+=2) {
+      top=Math.min(top,xy[i]);
+      bottom=Math.max(bottom,xy[i]);
+    }
+    const first=Math.max(0,Math.ceil(top*scaleY-.5));
+    const last=Math.min(height,Math.ceil(bottom*scaleY-.5));
+    for (let y=first;y<last;y++) {
+      const centerY=(y+.5)/scaleY;
+      let left=Infinity;
+      let right=-Infinity;
+      let nearLeft=0;
+      let nearRight=0;
+      let previous=xy.length-2;
+      for (let i=0;i<xy.length;i+=2) {
+        const y0=xy[previous+1];
+        const y1=xy[i+1];
+        if ((y0<=centerY)!==(y1<=centerY)) {
+          const t=(centerY-y0)/(y1-y0);
+          const x=xy[previous]+(xy[i]-xy[previous])*t;
+          const d0=reciprocalDepth[previous/2];
+          const d=d0+(reciprocalDepth[i/2]-d0)*t;
+          if (x<left) {left=x;nearLeft=d;}
+          if (x>right) {right=x;nearRight=d;}
+        }
+        previous=i;
+      }
+      if (left<right) span(y,left*scaleX,right*scaleX,nearLeft,nearRight,rgb,alpha);
+    }
+  }
+
+  function sphere({xy,depth:distance,radius,worldRadius,rgb:[r,g,b],alpha}) {
+    const x0=xy[0]*scaleX;
+    const y0=xy[1]*scaleY;
+    const rx=radius*scaleX;
+    const ry=radius*scaleY;
+    const firstRow=Math.max(0,Math.ceil(y0-ry-.5));
+    const lastRow=Math.min(height,Math.ceil(y0+ry-.5));
+    const firstColumn=Math.max(0,Math.ceil(x0-rx-.5));
+    const lastColumn=Math.min(width,Math.ceil(x0+rx-.5));
+    for (let y=firstRow;y<lastRow;y++) {
+      const vertical=((y+.5-y0)/ry)**2;
+      for (let x=firstColumn;x<lastColumn;x++) {
+        const remaining=1-vertical-((x+.5-x0)/rx)**2;
+        if (remaining<0) continue;
+        const reciprocal=1/(distance-worldRadius*Math.sqrt(remaining));
+        const pixel=y*width+x;
+        if (reciprocal<=depth[pixel]) continue;
+        const offset=pixel*4;
+        if (alpha===1) {
+          depth[pixel]=reciprocal;
+          pixels[offset]=r;
+          pixels[offset+1]=g;
+          pixels[offset+2]=b;
+          pixels[offset+3]=255;
+        } else {
+          blend(offset,r,g,b,alpha);
+        }
+      }
+    }
+  }
+
+  function composite(destination,frameWidth,frameHeight) {
+    context.putImageData(image,0,0);
+    destination.drawImage(surface,0,0,frameWidth,frameHeight);
+  }
+
+  return {begin,face,sphere,composite};
+}
+
+function createEngineView(canvas) {
+  const ctx=canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const tau=Math.PI*2;
+  const add=(a,b)=>a.map((value,i)=>value+b[i]);
+  const sub=(a,b)=>a.map((value,i)=>value-b[i]);
+  const mul=(a,s)=>a.map(value=>value*s);
+  const dot=(a,b)=>a.reduce((sum,value,i)=>sum+value*b[i],0);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const unit=a=>mul(a,1/Math.hypot(...a));
+  const axes=[[1,0,0],[0,1,0],[0,0,1]];
+  const eyeMatrix=new Float32Array(16);
+  const projection=new Float32Array(16);
+  const viewProjection=new Float32Array(16);
+  const colorCache=new Map();
+  const depthLayer=createDepthLayer();
+  const translucentFaces=[];
+  const keyLight=unit([-.45,.87,.51]);
+  const fillLight=unit([.54,.39,-.79]);
+  let frameWidth=0;
+  let frameHeight=0;
+
+  function mesh(points,faces,doubleSided=false) {
+    return {points,faces,doubleSided,clip:new Float32Array(points.length*3)};
+  }
+
+  function boxMesh() {
+    const points=[
+      [-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],
+      [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]
+    ];
+    return mesh(points,[
+      [[4,5,6,7],[0,0,1]],[[1,0,3,2],[0,0,-1]],
+      [[0,4,7,3],[-1,0,0]],[[5,1,2,6],[1,0,0]],
+      [[7,6,2,3],[0,1,0]],[[0,1,5,4],[0,-1,0]]
+    ]);
+  }
+
+  function ringMesh(segments,{start=0,end=tau,inner=0,sidesOnly=false,doubleSided=sidesOnly}={}) {
+    const points=[];
+    const faces=[];
+    const closed=end-start>tau-.001;
+    const count=closed?segments:segments+1;
+    const polar=(angle,radius,height)=>[Math.cos(angle)*radius,height,Math.sin(angle)*radius];
+    for (let i=0;i<count;i++) {
+      const angle=start+(end-start)*i/segments;
+      points.push(polar(angle,1,-.5),polar(angle,1,.5));
+      if (inner) points.push(polar(angle,inner,-.5),polar(angle,inner,.5));
+    }
+    const stride=inner?4:2;
+    for (let i=0;i<segments;i++) {
+      const a=i*stride, b=((i+1)%count)*stride;
+      const angle=start+(end-start)*(i+.5)/segments;
+      const normal=polar(angle,1,0);
+      faces.push([[a,a+1,b+1,b],normal]);
+      if (inner) {
+        faces.push([[b+2,b+3,a+3,a+2],mul(normal,-1)]);
+        faces.push([[a+3,b+3,b+1,a+1],axes[1]]);
+        faces.push([[b+2,a+2,a,b],[0,-1,0]]);
+      }
+    }
+    if (!sidesOnly && !inner) {
+      faces.push([Array.from({length:count},(_,i)=>i*stride),[0,-1,0]]);
+      faces.push([Array.from({length:count},(_,i)=>(count-i-1)*stride+1),axes[1]]);
+    }
+    if (!closed && inner) {
+      const last=segments*stride;
+      faces.push([[2,3,1,0],[Math.sin(start),0,-Math.cos(start)]]);
+      faces.push([[last,last+1,last+3,last+2],[-Math.sin(end),0,Math.cos(end)]]);
+    }
+    return mesh(points,faces,doubleSided);
+  }
+
+  const cube=boxMesh();
+  const disc=ringMesh(16);
+  const hex=ringMesh(6);
+  const sphere={billboard:true};
+  const cutShell=ringMesh(15,{start:.91*Math.PI,end:2.09*Math.PI,inner:linerBoreFraction});
+  const trimShell=ringMesh(15,{start:.91*Math.PI,end:2.09*Math.PI,inner:.86});
+  const fullTrim=ringMesh(16,{inner:.86});
+  const gasShell=ringMesh(11,{start:.06*Math.PI,end:.94*Math.PI,sidesOnly:true});
+  const pistonBand=ringMesh(20,{sidesOnly:true,doubleSided:false});
+  const pistonCap=ringMesh(20);
+  const metal={
+    cast:"#5e7690", dark:"#344b65", base:"#283d55", edge:"#89a8c3",
+    polished:"#afc5db", shade:"#667f9b", line:"#213248", ivory:"#e0eef7"
+  };
+  const centers=[-3.09,-1.03,1.03,3.09];
+  const highlighted="#edae38", selectedTrim="#9fbaff";
+  let model=engineLayout(state.geometry);
+  const chamberRadius=.647;
+  const nearClip=.34;
+
+  function parseColor(color) {
+    if (!colorCache.has(color)) {
+      colorCache.set(color,[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)));
+    }
+    return colorCache.get(color);
+  }
+
+  function shade(rgb,normal,view,half,finish,glow) {
+    const dotView=Math.max(dot(normal,view),0);
+    const light=.58 + .50*Math.max(dot(normal,keyLight),0) + .17*Math.max(dot(normal,fillLight),0);
+    const reflection=(Math.max(dot(normal,half),0)**24*.40 + (1-dotView)**3*.10)*finish*255;
+    return rgb.map(c=>Math.min(255,Math.round((c*light+reflection)*(1-glow)+c*glow)));
+  }
+
+  function project(x,y,z) {
+    const m=viewProjection;
+    return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[3]*x+m[7]*y+m[11]*z+m[15]];
+  }
+
+  function projectFace(indices,clip) {
+    const xy=[];
+    const reciprocalDepth=[];
+    let depth=0;
+    let last=indices.at(-1)*3;
+    for (const index of indices) {
+      const next=index*3;
+      const w0=clip[last+2],w1=clip[next+2];
+      if ((w0>=nearClip)!==(w1>=nearClip)) {
+        const t=(nearClip-w0)/(w1-w0);
+        const x=clip[last]+(clip[next]-clip[last])*t;
+        const y=clip[last+1]+(clip[next+1]-clip[last+1])*t;
+        xy.push((1+x/nearClip)*frameWidth/2,(1-y/nearClip)*frameHeight/2);
+        reciprocalDepth.push(1/nearClip);
+        depth+=nearClip;
+      }
+      if (w1>=nearClip) {
+        xy.push((1+clip[next]/w1)*frameWidth/2,(1-clip[next+1]/w1)*frameHeight/2);
+        reciprocalDepth.push(1/w1);
+        depth+=w1;
+      }
+      last=next;
+    }
+    return {xy,reciprocalDepth,depth:depth/reciprocalDepth.length};
+  }
+
+  function paint(shape,center,scale,color,{basis=axes,finish=.55,glow=0,alpha=1}={}) {
+    const rgb=parseColor(color);
+    if (shape.billboard) {
+      const [x,y,w]=project(...center);
+      if (w<nearClip) return;
+      const radius=scale[0]*projection[5]*frameHeight/(w*2);
+      const entry={xy:[(1+x/w)*frameWidth/2,(1-y/w)*frameHeight/2],depth:w,worldRadius:scale[0],rgb,alpha,radius};
+      if (alpha===1) depthLayer.sphere(entry);
+      else translucentFaces.push(entry);
+      return;
+    }
+
+    const clip=shape.clip;
+    const [cx,cy,cz]=center;
+    const [ax,ay,az]=basis;
+    const [sx,sy,sz]=scale;
+    const m=viewProjection;
+    const p=project(cx,cy,cz);
+    const a=[0,1,3].map(i=>(m[i]*ax[0]+m[i+4]*ax[1]+m[i+8]*ax[2])*sx);
+    const b=[0,1,3].map(i=>(m[i]*ay[0]+m[i+4]*ay[1]+m[i+8]*ay[2])*sy);
+    const c=[0,1,3].map(i=>(m[i]*az[0]+m[i+4]*az[1]+m[i+8]*az[2])*sz);
+    for (let i=0;i<shape.points.length;i++) {
+      const [x,y,z]=shape.points[i];
+      const j=i*3;
+      clip[j]=p[0]+a[0]*x+b[0]*y+c[0]*z;
+      clip[j+1]=p[1]+a[1]*x+b[1]*y+c[1]*z;
+      clip[j+2]=p[2]+a[2]*x+b[2]*y+c[2]*z;
+    }
+    const view=unit(sub(eye,center));
+    const half=unit(add(view,keyLight));
+    for (const [indices,n] of shape.faces) {
+      const nx=n[0]/sx, ny=n[1]/sy, nz=n[2]/sz;
+      let normal=[ax[0]*nx+ay[0]*ny+az[0]*nz,ax[1]*nx+ay[1]*ny+az[1]*nz,ax[2]*nx+ay[2]*ny+az[2]*nz];
+      const face=projectFace(indices,clip);
+      const xy=face.xy;
+      if (xy.length<6) continue;
+      let area=0;
+      let previous=xy.length-2;
+      for (let i=0;i<xy.length;i+=2) {
+        area+=xy[previous]*xy[i+1]-xy[i]*xy[previous+1];
+        previous=i;
+      }
+      if (Math.abs(area)<.025 || (!shape.doubleSided && area>0)) continue;
+      normal=unit(area>0?mul(normal,-1):normal);
+      const shaded=shade(rgb,normal,view,half,finish,glow);
+      if (alpha===1) depthLayer.face(face,shaded);
+      else translucentFaces.push({...face,rgb:shaded,alpha});
+    }
+  }
+
+  function drawFloor() {
+    const background=ctx.createLinearGradient(0,0,0,frameHeight);
+    background.addColorStop(0,"#1c2940");
+    background.addColorStop(.65,"#142239");
+    background.addColorStop(1,"#101b30");
+    ctx.fillStyle=background;
+    ctx.fillRect(0,0,frameWidth,frameHeight);
+    const toScreen=([x,y,w])=>[(1+x/w)*frameWidth/2,(1-y/w)*frameHeight/2];
+    const floorLine=(a,b)=>{
+      let p=project(...a), q=project(...b);
+      if (p[2]<nearClip && q[2]<nearClip) return;
+      if (p[2]<nearClip) p=add(p,mul(sub(q,p),(nearClip-p[2])/(q[2]-p[2])));
+      if (q[2]<nearClip) q=add(q,mul(sub(p,q),(nearClip-q[2])/(p[2]-q[2])));
+      ctx.moveTo(...toScreen(p));
+      ctx.lineTo(...toScreen(q));
+    };
+    const groundY=-.86-model.caseGrowth;
+    ctx.beginPath();
+    for (let i=-13;i<=13;i++) {
+      floorLine([i,groundY,-12],[i,groundY,12]);
+      floorLine([-12,groundY,i],[12,groundY,i]);
+    }
+    ctx.strokeStyle="#27425d75";
+    ctx.lineWidth=.65;
+    ctx.stroke();
+    for (let layer=0;layer<3;layer++) {
+      const indices=Array.from({length:30},(_,i)=>i);
+      const clip=indices.flatMap(i=>{
+        const a=tau*i/30;
+        return project((4.7-layer*.18)*Math.cos(a),groundY+.004,(1.59+model.caseGrowth-layer*.23)*Math.sin(a));
+      });
+      const {xy}=projectFace(indices,clip);
+      if (xy.length<6) continue;
+      ctx.beginPath();
+      ctx.moveTo(xy[0],xy[1]);
+      for (let i=2;i<xy.length;i+=2) ctx.lineTo(xy[i],xy[i+1]);
+      ctx.closePath();
+      ctx.fillStyle="#070f1b50";
+      ctx.fill();
+    }
+  }
+
+  function flush() {
+    // Blend the gas and particles back to front against the solid surfaces.
+    translucentFaces.sort((a,b)=>b.depth-a.depth);
+    for (const entry of translucentFaces) {
+      if (entry.radius) depthLayer.sphere(entry);
+      else depthLayer.face(entry,entry.rgb,entry.alpha);
+    }
+    translucentFaces.length=0;
+    depthLayer.composite(ctx,frameWidth,frameHeight);
+  }
+
+  const block=(center,scale,color,options)=>paint(cube,center,scale,color,options);
+  const cylinder=(center,radius,height,color,options)=>paint(disc,center,[radius,height,radius],color,options);
+  const bead=(center,radius,color,options)=>paint(sphere,center,[radius,radius,radius],color,options);
+
+  function across(mesh,start,end,rx,rz,color,options={}) {
+    const delta=sub(end,start);
+    const length=Math.hypot(...delta);
+    if (length<.0001) return;
+    const y=mul(delta,1/length);
+    const x=unit(cross(y,Math.abs(y[2])>.91?[1,0,0]:[0,0,1]));
+    const z=cross(x,y);
+    paint(mesh,mul(add(start,end),.5),[rx,length,rz],color,{...options,basis:[x,y,z]});
+  }
+
+  function tube(points,radius,color,options) {
+    for (let i=1;i<points.length;i++) across(disc,points[i-1],points[i],radius,radius,color,options);
+    for (const p of points.slice(1,-1)) bead(p,radius,color,options);
+  }
+
+  function shaft(x1,x2,y,z,radius,color,mesh=disc) {
+    across(mesh,[x1,y,z],[x2,y,z],radius,radius,color);
+  }
+
+  function drawFrame(exterior) {
+    const {caseGrowth,linerBottom,deck,headShift}=model;
+    const bedY=(y)=>y-caseGrowth;
+    const rearZ=-.91-caseGrowth;
+    const rearBottom=bedY(-.48);
+    const rearTop=linerBottom+.095;
+    block([0,bedY(-.73),-.06],[8.70,.20,1.88+2*caseGrowth],metal.base);
+    block([0,bedY(-.49),-.88-caseGrowth],[8.43,.28,.23],metal.cast);
+    block([0,bedY(-.49),.76+caseGrowth],[8.50,.28,.19],metal.dark);
+    block([0,(rearBottom+rearTop)/2,rearZ],[8.46,rearTop-rearBottom,.23],metal.dark);
+    block([0,linerBottom+.335,rearZ],[8.38,.17,.23],metal.cast);
+    for (const x of [-4.14,-2.06,0,2.06,4.14]) {
+      block([x,-.34-caseGrowth/2,-.025],[.23,.58+caseGrowth,1.30+2*caseGrowth],metal.base);
+      cylinder([x,bedY(-.33),.67+caseGrowth],.075,.065,metal.edge);
+      cylinder([x,bedY(-.33),-.68-caseGrowth],.075,.065,metal.edge);
+      shaft(x-.105,x+.105,0,0,.245,metal.shade);
+    }
+    if (exterior) {
+      const headY=(y)=>y+headShift;
+      const jacketBottom=linerBottom-.025;
+      const jacketTop=deck-.03;
+      const jacketHeight=jacketTop-jacketBottom;
+      const lowerBottom=bedY(-.395);
+      const lowerTop=jacketBottom+.055;
+      const lowerHeight=lowerTop-lowerBottom;
+      block([0,bedY(-.43),.04],[8.53,.12,1.86+2*caseGrowth],metal.edge);
+      block([0,bedY(-.53),.04],[8.55,.13,1.78+2*caseGrowth],metal.cast);
+      block([0,headY(2.32),-.02],[8.56,.15,1.77],metal.edge);
+      block([0,headY(2.79),-.12],[8.15,.15,1.49],metal.cast);
+      for (const x of centers) {
+        block([x,lowerBottom+lowerHeight/2,-.03],[2.105,lowerHeight,1.74+2*caseGrowth],metal.dark);
+        block([x,jacketBottom+jacketHeight/2,-.025],[2.105,jacketHeight,1.67],metal.cast);
+        block([x,headY(2.59),-.04],[2.10,.39,1.68],metal.dark);
+        block([x,headY(2.874),-.23],[1.65,.035,.67],metal.shade);
+        block([x,jacketBottom+jacketHeight*.5,.825],[1.62,jacketHeight*.75,.16],metal.shade);
+        for (const fraction of [.23,.42,.61,.80]) {
+          block([x,jacketBottom+jacketHeight*fraction,.912],[1.43,.055,.051],metal.edge);
+        }
+        for (const side of [-1,1]) {
+          const rib=x+side*.71;
+          const boltY=lowerBottom+lowerHeight*.23;
+          block([rib,lowerBottom+lowerHeight*.57,.872+caseGrowth],[.092,lowerHeight*.59,.12],metal.cast);
+          across(hex,[rib,boltY,.90+caseGrowth],[rib,boltY,.957+caseGrowth],.061,.061,metal.shade);
+          across(hex,[rib,headY(2.565),.797],[rib,headY(2.565),.862],.057,.057,metal.edge);
+        }
+      }
+    }
+  }
+
+  function drawCrank(x,a,color) {
+    const y=model.crankRadius*Math.cos(a);
+    const z=model.crankRadius*Math.sin(a);
+    shaft(x-.93,x-.40,0,0,.13,color);
+    shaft(x+.40,x+.93,0,0,.13,color);
+    for (const offset of [-.34,.34]) {
+      const webX=x+offset;
+      across(cube,[webX,-y*.65,-z*.65],[webX,y,z],.135,.17,color);
+      shaft(webX-.073,webX+.073,-y*counterweightOffset3D,-z*counterweightOffset3D,counterweightRadius3D,color);
+      shaft(webX-.08,webX+.08,y,z,crankWebRadius3D,color);
+    }
+    shaft(x-.33,x+.33,y,z,.113,color);
+    return [x,y,z];
+  }
+
+  function drawFlywheel(angle,color) {
+    shaft(4.14,4.46,0,0,.16,color);
+    shaft(4.37,4.57,0,0,.49,metal.cast);
+    shaft(4.50,4.59,0,0,.435,metal.edge);
+    shaft(4.58,4.71,0,0,.15,color,hex);
+    for (let i=0;i<6;i++) {
+      const a=angle+tau*i/6;
+      shaft(4.577,4.60,.33*Math.cos(a),.33*Math.sin(a),.046,metal.line,hex);
+    }
+    shaft(-4.51,-4.14,0,0,.14,color);
+    shaft(-4.48,-4.36,0,0,.36,metal.dark);
+    shaft(-4.51,-4.48,0,0,.31,metal.shade);
+  }
+
+  const headPoint=(x,y,z)=>[x,y+model.headShift,z];
+
+  function drawHead(x,headColor,contactColor) {
+    paint(cutShell,headPoint(x,2.47,0),[.885,.22,.885],headColor);
+    block(headPoint(x,2.57,-.53),[1.65,.29,.54],headColor);
+    block(headPoint(x,2.34,-.60),[1.69,.11,.58],contactColor);
+    for (const side of [-1,1]) {
+      const screwX=x+side*.72;
+      cylinder(headPoint(screwX,2.59,-.34),.085,.10,metal.dark,{finish:.78});
+      paint(hex,headPoint(screwX,2.66,-.34),[.078,.065,.078],metal.edge);
+    }
+  }
+
+  function drawValve(x,y,z,open,activeColor,metalColor,exhaust) {
+    const down=open?.09:0;
+    cylinder(headPoint(x,y+.201-down,z),.035,.44,metalColor);
+    cylinder(headPoint(x,y-down,z),.178,.046,open?activeColor:metalColor,{glow:open?.38:0});
+    cylinder(headPoint(x,y+.425-down,z),.081,.035,metal.shade);
+    for (let i=0;i<4;i++) {
+      paint(fullTrim,headPoint(x,y+.268+i*.039-down,z),[.068,.015,.068],metal.edge,{finish:.65});
+    }
+    const side=exhaust?1:-1;
+    const points=[headPoint(x,2.61,z-.105),headPoint(x+side*.15,2.68,z-.38),headPoint(x+side*.23,2.72,z-.69),headPoint(x+side*.24,2.72,z-.91)];
+    const color=open?activeColor:metal.dark;
+    tube(points,.070,color,{glow:open?.30:0});
+    paint(fullTrim,points.at(-1),[.10,.07,.10],open?activeColor:metal.shade);
+    if (open) {
+      const u=mod(state.angle,40)/40;
+      const path=exhaust?points:[...points].reverse();
+      const t=u*(path.length-1);
+      const k=Math.floor(t);
+      bead(add(path[k],mul(sub(path[k+1],path[k]),t-k)),.082,activeColor,{glow:.86});
+    }
+  }
+
+  function drawPlug(x,z,metalColor) {
+    cylinder(headPoint(x,2.69,z),.078,.36,metal.ivory,{finish:.62});
+    for (const y of [2.65,2.71,2.77]) cylinder(headPoint(x,y,z),.092,.024,metal.ivory);
+    paint(hex,headPoint(x,2.51,z),[.113,.105,.113],metalColor,{finish:.72});
+    cylinder(headPoint(x,2.42,z),.052,.11,metal.edge);
+    tube([headPoint(x,2.40,z),headPoint(x,2.325,z),headPoint(x+.052,2.325,z)],.018,metalColor);
+    cylinder(headPoint(x,2.894,z),.038,.065,metal.shade);
+  }
+
+  function drawIgnition(x,phaseAngle) {
+    const z=.135;
+    const top=2.329;
+    const light={finish:0,glow:1};
+    const flicker=Math.sin(phaseAngle*2.1)*.018;
+    tube([headPoint(x+.052,top,z),headPoint(x-.025+flicker,2.286,z+.012),headPoint(x+.038,2.274,z+.025),headPoint(x-.048,2.220,z+.034)],.019,"#fff3bf",light);
+    for(let i=0;i<8;i++) {
+      const a=i*tau/8+flicker;
+      const extent=.14+(i%3)*.033;
+      const tip=headPoint(x+extent*Math.cos(a),2.261+(i%2)*.027,z+extent*Math.sin(a));
+      across(disc,headPoint(x+.074*Math.cos(a),2.271,z+.074*Math.sin(a)),tip,.012,.012,"#ffc16d",light);
+    }
+  }
+
+  function drawCylinderAssembly(index) {
+    const x=centers[index];
+    const phaseAngle=localAngle(state.angle,index);
+    const phase=phases[phaseIndex(phaseAngle)];
+    const a=rad(phaseAngle);
+    const active=index===state.selected;
+    const part=label=>active && state.part===label;
+    const color=(label,fallback)=>part(label)?highlighted:fallback;
+    const rim=active?selectedTrim:metal.edge;
+    const crown=model.crownAtPms-model.visualStroke*travel(phaseAngle);
+    const pinY=crown-crownOffset3D;
+    const pin=[x,pinY,0];
+    const rodEnd=drawCrank(x,a,color("crank",metal.shade));
+    const rodColor=color("rod",metal.polished);
+
+    across(cube,pin,rodEnd,.15,.12,rodColor,{finish:.8});
+    across(cube,[x+.025,pinY,0],[x+.025,rodEnd[1],rodEnd[2]],.055,.127,color("rod",metal.shade));
+    shaft(x-.20,x+.20,rodEnd[1],rodEnd[2],.155,rodColor);
+    shaft(x-.212,x+.212,rodEnd[1],rodEnd[2],.090,metal.dark);
+    shaft(x-.222,x+.222,rodEnd[1],rodEnd[2],.061,metal.edge,hex);
+    shaft(x-.64,x+.64,pinY,0,.075,color("piston",metal.edge));
+
+    const linerColor=color("liner",metal.cast);
+    const linerMiddle=(model.linerTop+model.linerBottom)/2;
+    const linerHeight=model.linerTop-model.linerBottom;
+    paint(cutShell,[x,linerMiddle,0],[linerRadius3D,linerHeight,linerRadius3D],linerColor);
+    paint(trimShell,[x,model.linerBottom+.025,0],[.842,.08,.842],color("liner",metal.shade));
+    paint(trimShell,[x,model.linerTop-.026,0],[.858,.065,.858],color("liner",rim));
+    for (const side of [-1,1]) {
+      const sx=x+.744*side;
+      block([sx,linerMiddle,.235],[.043,linerHeight-.06,.04],color("liner",rim));
+    }
+    const pistonColor=color("piston",metal.polished);
+    paint(pistonCap,[x,crown-.022,0],[.654,.044,.654],pistonColor,{finish:.8});
+    const bands=[
+      [.044,.061,metal.line],[.061,.088,pistonColor],[.088,.106,metal.line],
+      [.106,model.pistonHeight,pistonColor]
+    ];
+    for (const [top,bottom,band] of bands) {
+      paint(pistonBand,[x,crown-(top+bottom)/2,0],[.654,bottom-top,.654],band,{finish:.75});
+    }
+    const pinCoverY=pinY-.035;
+    const pinCoverRadius=Math.min(.116,model.pistonHeight-crownOffset3D-.05);
+    across(disc,[x,pinCoverY,.634],[x,pinCoverY,.666],pinCoverRadius,pinCoverRadius,color("piston",metal.shade));
+    across(disc,[x,pinCoverY,.665],[x,pinCoverY,.674],pinCoverRadius*.535,pinCoverRadius*.535,metal.dark);
+
+    drawHead(x,color("head",metal.cast),color("head",rim));
+    drawValve(x-.366,2.389,.113,phase.intake,phases[0].color,color("valves",metal.polished),false);
+    drawValve(x+.366,2.389,.113,phase.exhaust,phases[3].color,color("valves",metal.polished),true);
+    drawPlug(x,.135,color("spark",metal.polished));
+    if (phaseAngle>=360 && phaseAngle<360+sparkWindow) drawIgnition(x,phaseAngle);
+    return {x,crown,phaseAngle,phase};
+  }
+
+  function drawCharge({x,crown,phaseAngle,phase}) {
+    const height=model.deck-crown;
+    paint(gasShell,[x,crown+height/2,0],[chamberRadius,height,chamberRadius],phase.color,{glow:.78,alpha:phaseAngle>=360&&phaseAngle<380?.34:.21,finish:0});
+    for (let i=0;i<19;i++) {
+      const angle=i*2.399963+i*.014;
+      const dispersal=.092+.463*Math.sqrt(mod(i*.618,1));
+      const y=crown+.028+mod(i*.173+phaseAngle*(phase.exhaust?-.0031:.0028),1)*Math.max(.02,height-.060);
+      const center=[x+dispersal*Math.cos(angle),y,dispersal*Math.sin(angle)];
+      bead(center,.018+(i%4)*.004,phase.color,{glow:.94,finish:0,alpha:.77});
+    }
+  }
+
+  const startingView={azimuth:.21,elevation:.233,zoom:1};
+  const view={...startingView,exterior:false};
+
+  const fov=.54;
+  const pointers=new Map();
+  let press=null;
+  let eye=[0,0,0];
+
+  function updateCamera(width,height) {
+    const aspect=width/height;
+    const top=model.deck+.57;
+    const bottom=-.83-model.caseGrowth;
+    const target=[.085,(top+bottom)/2-.08,0];
+    const tanHalfAngle=Math.tan(fov/2);
+    const widthFit=11.12/(2*tanHalfAngle*Math.min(aspect,2.7));
+    const heightFit=(top-bottom+1.92)/(2*tanHalfAngle);
+    const distance=Math.max(widthFit,heightFit)/view.zoom;
+    const cos=Math.cos(view.elevation);
+    eye=add(target,[distance*cos*Math.sin(view.azimuth),distance*Math.sin(view.elevation),distance*cos*Math.cos(view.azimuth)]);
+    const z=unit(sub(eye,target));
+    const x=unit(cross(axes[1],z));
+    const y=cross(z,x);
+    eyeMatrix.set([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
+    const near=.25, far=100, focal=1/Math.tan(fov/2);
+    projection.set([focal/aspect,0,0,0,0,focal,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
+    for (let i=0;i<4;i++) {
+      for (let j=0;j<4;j++) {
+        viewProjection[i*4+j]=projection[j]*eyeMatrix[i*4]+projection[4+j]*eyeMatrix[i*4+1]+projection[8+j]*eyeMatrix[i*4+2]+projection[12+j]*eyeMatrix[i*4+3];
+      }
+    }
+  }
+
+  function drawPistonGuide() {
+    const x=centers[state.selected];
+    const side=state.selected===3?1:-1;
+    const projectGuide=(x,y)=>{
+      const [px,py,w]=project(x,y,.67);
+      return w>=nearClip?[(1+px/w)*frameWidth/2,(1-py/w)*frameHeight/2]:null;
+    };
+    for (const [y,title] of [[model.crownAtPms,"PMS"],[model.crownAtPmi,"PMI"]]) {
+      const from=projectGuide(x,y);
+      const to=projectGuide(x+side*.87,y);
+      if (!from||!to||to[0]<28||to[0]>frameWidth-28||to[1]<43||to[1]>frameHeight-28) continue;
+      ctx.save();
+      ctx.setLineDash([3,3]);
+      line(ctx,[from,to],"#abc3fa",1.25);
+      ctx.restore();
+      const labelX=to[0]+side*6;
+      roundRect(ctx,labelX-19,to[1]-10,38,20,4,"#101b30","#536d9a");
+      label(ctx,title,labelX,to[1],{color:"#d9e3f6",size:11,align:"center"});
+    }
+  }
+
+  function draw() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    const density=Math.min(window.devicePixelRatio||1,2);
+    frameWidth=canvas.clientWidth;
+    frameHeight=canvas.clientHeight;
+    const width=Math.round(frameWidth*density);
+    const height=Math.round(frameHeight*density);
+    if (canvas.width!==width || canvas.height!==height) {
+      canvas.width=width;
+      canvas.height=height;
+    }
+    ctx.setTransform(width/frameWidth,0,0,height/frameHeight,0,0);
+    model=engineLayout(state.geometry);
+    updateCamera(frameWidth,frameHeight);
+    drawFloor();
+    depthLayer.begin(frameWidth,frameHeight,density);
+    drawFrame(view.exterior);
+    drawFlywheel(rad(state.angle),state.part==="crank"?highlighted:metal.shade);
+    if (view.exterior) {
+      for (const x of centers) cylinder(headPoint(x,2.85,.135),.069,.115,metal.ivory);
+      block(headPoint(centers[state.selected],2.36,.895),[1.56,.084,.038],selectedTrim);
+    } else {
+      const chambers=centers.map((_,i)=>drawCylinderAssembly(i));
+      chambers.forEach(drawCharge);
+    }
+    flush();
+    if (!view.exterior && state.part==="piston") drawPistonGuide();
+  }
+
+  const reset=()=>{Object.assign(view,startingView);draw();};
+  function zoomBy(factor) {
+    view.zoom=Math.min(2.05,Math.max(.61,view.zoom*factor));
+    draw();
+  }
+  function orbit(dx,dy) {
+    view.azimuth=mod(view.azimuth+dx+Math.PI,tau)-Math.PI;
+    view.elevation=Math.min(1.12,Math.max(-.08,view.elevation+dy));
+    draw();
+  }
+
+  function showExterior(exterior) {
+    view.exterior=exterior;
+    setPressed(byId("view-section"),!exterior);
+    setPressed(byId("view-exterior"),exterior);
+    draw();
+  }
+
+  function pick(event) {
+    const rect=canvas.getBoundingClientRect();
+    const click=[(event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2];
+    let candidate=null;
+    for (const [index,x] of centers.entries()) {
+      const world=[x,model.linerBottom+.43*(model.linerTop-model.linerBottom),0];
+      const p=[0,1,3].map(row=>world[0]*viewProjection[row]+world[1]*viewProjection[4+row]+world[2]*viewProjection[8+row]+viewProjection[12+row]);
+      if (p[2]<=0) continue;
+      const dx=click[0]-p[0]/p[2];
+      const dy=click[1]-p[1]/p[2];
+      if (Math.abs(dx)>.20*view.zoom || Math.abs(dy)>.57*view.zoom) continue;
+      const score=Math.hypot(dx,dy*.44)+p[2]*.004;
+      if (!candidate || score<candidate.score) candidate={score,index};
+    }
+    if (candidate) selectCylinder(candidate.index);
+  }
+
+  canvas.addEventListener("pointerdown",event=>{
+    if (event.pointerType==="mouse" && event.button!==0) return;
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId,[event.clientX,event.clientY]);
+    if (pointers.size===1) press={x:event.clientX,y:event.clientY,moved:false};
+    else if (press) press.moved=true;
+    canvas.classList.add("dragging");
+  });
+
+  canvas.addEventListener("pointermove",event=>{
+    const previous=pointers.get(event.pointerId);
+    if (!previous) return;
+    const current=[event.clientX,event.clientY];
+    pointers.set(event.pointerId,current);
+    if (pointers.size===1 && press) {
+      press.moved ||= Math.hypot(current[0]-press.x,current[1]-press.y)>5;
+      if (press.moved) orbit((previous[0]-current[0])*.009,(current[1]-previous[1])*.008);
+    } else if (pointers.size===2) {
+      const other=[...pointers].find(([id])=>id!==event.pointerId)[1];
+      const oldDistance=Math.hypot(...sub(previous,other));
+      if (oldDistance>1) zoomBy(Math.hypot(...sub(current,other))/oldDistance);
+    }
+  });
+
+  function release(event) {
+    const wasPressed=pointers.delete(event.pointerId);
+    if (pointers.size===0) {
+      canvas.classList.remove("dragging");
+      if (wasPressed && event.type==="pointerup" && press && !press.moved) pick(event);
+      press=null;
+    }
+  }
+  for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,release);
+  canvas.addEventListener("wheel",event=>{
+    if (event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    const step=event.deltaMode===1?.046:event.deltaMode===2?.22:.0012;
+    zoomBy(Math.exp(-event.deltaY*step));
+  },{passive:false});
+
+  canvas.addEventListener("keydown",event=>{
+    const steps={ArrowLeft:[-.11,0],ArrowRight:[.11,0],ArrowUp:[0,.09],ArrowDown:[0,-.09]};
+    if (event.key in steps) {
+      event.preventDefault();
+      orbit(...steps[event.key]);
+    } else if (["Home","+","-","="].includes(event.key)) {
+      event.preventDefault();
+      if (event.key==="Home") reset();
+      else zoomBy(event.key==="-"?1/1.17:1.17);
+    }
+  });
+
+  byId("view-section").addEventListener("click",()=>showExterior(false));
+  byId("view-exterior").addEventListener("click",()=>{
+    if (state.part) setPart(null);
+    showExterior(true);
+  });
+  byId("camera-plus").addEventListener("click",()=>zoomBy(1.17));
+  byId("camera-minus").addEventListener("click",()=>zoomBy(1/1.17));
+  byId("camera-reset").addEventListener("click",reset);
+
+  return {draw,showExterior};
+}
+
+function activateFallback() {
+  engine3D=null;
+  motor3d.hidden=true;
+  motor.hidden=false;
+  byId("scene-toolbar").hidden=true;
+  byId("camera-help").hidden=true;
+  byId("fallback-note").hidden=false;
+  byId("motor-title").textContent="Motor en sección";
+  render();
+}
+
+function drawGraph(local) {
+  const ctx=pvCtx;
+  sizeCanvas(pv,ctx,620,310);
+  ctx.clearRect(0,0,620,310);
+  const geometry=state.geometry;
+  const volume=volumes(geometry);
+  const gamma=1.4;
+  const pressure={
+    low:1, compressed:geometry.compression**gamma,
+    expanded:2.4, ignited:2.4 * geometry.compression**gamma
+  };
+  const x0=75, x1=526, y0=239, y1=32;
+  const xMin=0, xMax=volume.max*1.14, pMax=pressure.ignited*1.12;
+  const xy=(v,p)=>[x0+(x1-x0)*(v-xMin)/(xMax-xMin),y0-(y0-y1)*p/pMax];
+  const adiabat=(v,pAtMax)=>pAtMax*(volume.max/v)**gamma;
+  const heatCycle=[
+    t=>{const v=volume.max-volume.unit*t;return xy(v,adiabat(v,pressure.low));},
+    t=>xy(volume.chamber,pressure.compressed+(pressure.ignited-pressure.compressed)*t),
+    t=>{const v=volume.chamber+volume.unit*t;return xy(v,adiabat(v,pressure.expanded));},
+    t=>xy(volume.max,pressure.expanded+(pressure.low-pressure.expanded)*t)
+  ];
+  let process=state.process;
+  let progress=.5;
+  if (process===0) progress=1-travel(local);
+  if (process===2) progress=travel(local);
+  if (process===null) {
+    if (Math.abs(local-360)<.65) process=1;
+    else if (Math.abs(local-540)<.65) process=3;
+    else if (local>=180 && local<360) {
+      process=0;
+      progress=1-travel(local);
+    } else if (local>=360 && local<540) {
+      process=2;
+      progress=travel(local);
+    }
+  }
+  roundRect(ctx,24,11,572,281,9,chartPalette.paper,chartPalette.line);
+  for (let i=1;i<=4;i++) {
+    const column=x0+(x1-x0)*i/5;
+    const row=y0-(y0-y1)*i/5;
+    line(ctx,[[column,y1],[column,y0]],chartPalette.line,1);
+    line(ctx,[[x0,row],[x1,row]],chartPalette.line,1);
+    label(ctx,integer.format(pMax*i/5),x0-8,row,{color:chartPalette.muted,size:12,align:"right"});
+  }
+  line(ctx,[[x0,y1],[x0,y0],[x1+20,y0]],chartPalette.axes,1.25);
+  label(ctx,"p/p₁",x0-8,y1,{color:chartPalette.ink,size:14,align:"right"});
+  label(ctx,"V (cm³)",x1+52,y0+23,{color:chartPalette.ink,size:14,align:"right"});
+  const curves=heatCycle.map(curve=>Array.from({length:81},(_,index)=>curve(index/80)));
+  ctx.beginPath();
+  curves.flat().forEach(([x,y],index)=>index === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+  ctx.closePath();
+  ctx.fillStyle=chartPalette.work;
+  ctx.fill();
+  curves.forEach((points,index) => {
+    const color=transformations[index].color;
+    line(ctx,points,index===process?color:color+"b6",index===process?3.6:2.1);
+    if (index===3) return;
+    const pos=index===0?.79:index===1?.57:.26;
+    const [x,y]=heatCycle[index](pos);
+    const [nextX,nextY]=heatCycle[index](pos+.025);
+    const a=Math.atan2(nextY-y,nextX-x);
+    line(ctx,[[x-7*Math.cos(a-.56),y-7*Math.sin(a-.56)],[x,y],[x-7*Math.cos(a+.56),y-7*Math.sin(a+.56)]],color,2);
+  });
+  const nodes=[heatCycle[0](0),heatCycle[1](0),heatCycle[2](0),heatCycle[3](0)];
+  nodes.forEach(([x,y],i) => {
+    circle(ctx,x,y,3.4,chartPalette.white,chartPalette.ink,1);
+    const shifts=[[11,4],[-11,1],[8,-12],[12,-13]];
+    label(ctx,String(i+1),x+shifts[i][0],y+shifts[i][1],{color:chartPalette.ink,size:14,align:i===1?"right":"left"});
+  });
+  label(ctx,"PMS",nodes[1][0],263,{color:chartPalette.muted,size:12,align:"center"});
+  label(ctx,"PMI",nodes[0][0],263,{color:chartPalette.muted,size:12,align:"center"});
+  if (process!==null) {
+    const [x,y]=heatCycle[process](progress);
+    circle(ctx,x,y,8,transformations[process].color+"3b");
+    circle(ctx,x,y,4.6,chartPalette.white,transformations[process].color,2);
+  }
+  processButtons.forEach((button,index) => setPressed(button,index===process));
+  const note=process===null
+    ? phaseIndex(local)===0
+      ? "Admisión mecánica. El punto 1 del Otto ideal corresponde al final de la admisión, en el PMI."
+      : "Escape mecánico. Con la válvula de escape abierta, el pistón sube y expulsa los gases a baja presión."
+    : transformations[process].note;
+  if (note!==lastGraphNote) {
+    byId("graph-note").textContent=note;
+    lastGraphNote=note;
+  }
+}
+
+function updateInspector(local) {
+  const index=phaseIndex(local);
+  const check=state.selected+"-"+Math.floor(local)+"-"+Math.floor(state.angle)+"-"+state.geometry.bore+"-"+state.geometry.stroke+"-"+state.geometry.compression;
+  if (lastSnapshot===check) return;
+  lastSnapshot=check;
+  const phase=phases[index];
+  const volume=volumes(state.geometry);
+  const atDeadCenter=local%180<.3;
+  const burning=local>=360 && local<360+sparkWindow;
+  byId("angle").value=Math.floor(state.angle);
+  byId("angle-value").textContent=Math.floor(state.angle)+"°";
+  byId("cylinder-title").textContent="Cilindro "+(state.selected+1);
+  byId("local-angle").textContent=Math.floor(local)+"° del cilindro";
+  byId("phase-badge").textContent=phase.name;
+  byId("phase-badge").style.setProperty("--phase-color",phase.ink);
+  byId("phase-description").textContent=phase.desc;
+  byId("piston-direction").textContent=atDeadCenter
+    ? local<1||Math.abs(local-360)<1 ? "En el PMS" : "En el PMI"
+    : phase.down?"Baja hacia el PMI":"Sube hacia el PMS";
+  byId("intake-state").textContent=phase.intake?"Abierta":"Cerrada";
+  byId("intake-state").classList.toggle("open",phase.intake);
+  byId("exhaust-state").textContent=phase.exhaust?"Abierta":"Cerrada";
+  byId("exhaust-state").classList.toggle("open",phase.exhaust);
+  byId("spark-state").textContent=burning?"Chispa de encendido":"Sin chispa";
+  byId("spark-state").classList.toggle("open",burning);
+  byId("cylinder-volume").textContent=number.format(volume.chamber+volume.unit*travel(local))+" cm³";
+  phaseButtons.forEach((button,i) => setPressed(button,index===i));
+  cylinderButtons.forEach((button,i) => {
+    const status=phases[phaseIndex(localAngle(state.angle,i))];
+    const tag=button.querySelector(".cyl-phase");
+    tag.textContent=status.name;
+    tag.style.setProperty("--phase-color",status.ink);
+    button.setAttribute("aria-label","Cilindro "+(i+1)+" · "+status.name);
+  });
+}
+
+function render() {
+  const local=localAngle(state.angle,state.selected);
+  updateInspector(local);
+  if (state.panel!=="simulacion") return;
+  if (engine3D) engine3D.draw();
+  else drawMotor();
+  drawGraph(local);
+}
+
+const observer=new ResizeObserver(() => {
+  if (state.panel==="simulacion" && !state.playing) render();
+});
+observer.observe(motor);
+observer.observe(motor3d);
+observer.observe(pv);
+try {
+  engine3D=createEngineView(motor3d);
+} catch (error) {
+  console.warn("No se pudo iniciar la vista 3D del motor",error);
+}
+if (!engine3D) activateFallback();
+updateMeasurements();
+
+const carnot = (() => {
+  const gamma = 1.4;
+  const coldTemperature = 480;
+  const hotTemperature = 600;
+  const basePressure = 1;
+  const isothermalVolumeRatio = 1.65;
+  const adiabaticVolumeRatio = (hotTemperature / coldTemperature) ** (1 / (gamma - 1));
+  const minimumVolume = 1 / (isothermalVolumeRatio * adiabaticVolumeRatio);
+  const pistonTop = 82;
+  const chamberHeightAtPmi = 84;
+  const pistonY = volume => pistonTop + chamberHeightAtPmi * volume;
+
+  // Use V/V₁ and absolute pressure in bar. State 1 is the cold state at maximum volume.
+  const closedState = (volume, temperature) => ({
+    volume, pressure:basePressure * temperature / (coldTemperature * volume)
+  });
+  const points = [
+    {volume:minimumVolume, pressure:basePressure},
+    closedState(1, coldTemperature),
+    closedState(1 / isothermalVolumeRatio, coldTemperature),
+    closedState(minimumVolume, hotTemperature),
+    closedState(1 / adiabaticVolumeRatio, hotTemperature)
+  ];
+  const stages = [
+    {from:0,to:1,power:0,valve:"inlet",color:phaseInk.intake,name:"Admisión",detail:"Entra gas · 1 bar",
+      heat:"—",description:"El pistón baja del PMS al PMI con la admisión abierta. Entra gas y la presión se mantiene en 1 bar. Al cerrar la válvula, comienza el ciclo ideal en el estado 1."},
+    {from:1,to:2,power:1,focus:"cold",color:"#167083",name:"Compresión isotérmica",detail:"T constante · 480 K",
+      heat:"Cede calor (Q₂)",description:"El pistón sube desde el PMI. El volumen disminuye y la presión aumenta. El gas cede calor al foco frío y permanece a 480 K."},
+    {from:2,to:3,power:gamma,color:phaseInk.compression,name:"Compresión adiabática",detail:"Q = 0 · sube T",
+      heat:"Q = 0",description:"El pistón sigue subiendo hasta el PMS. El gas se comprime sin intercambiar calor, alcanza 600 K y llega a su presión máxima en el estado 3."},
+    {from:3,to:4,power:1,focus:"hot",color:phaseInk.expansion,name:"Expansión isotérmica",detail:"T constante · 600 K",
+      heat:"Absorbe calor (Q₁)",description:"El pistón baja desde el PMS y el gas realiza trabajo. Absorbe calor del foco caliente y permanece a 600 K mientras cae la presión."},
+    {from:4,to:1,power:gamma,color:"#ac4b21",name:"Expansión adiabática",detail:"Q = 0 · baja T",
+      heat:"Q = 0",description:"El gas sigue expandiéndose sin intercambiar calor. La temperatura baja a 480 K y el pistón vuelve al PMI. Allí el gas recupera el estado 1 a 1 bar."},
+    {from:1,to:0,power:0,valve:"outlet",color:phaseInk.exhaust,name:"Escape",detail:"Sale gas · 1 bar",
+      heat:"—",description:"Terminada la expansión de Carnot, se abre el escape en el PMI. El pistón sube, expulsa gas a 1 bar y llega al PMS en el punto 0."}
+  ];
+  const idealStages = stages.filter(stage => !stage.valve);
+  const slider = byId("carnot-position");
+  const auxiliaryControl = byId("carnot-auxiliary");
+  const graph = byId("carnot-chart");
+  const curves = byId("carnot-curves");
+  const axes = byId("carnot-axes");
+  const nodes = byId("carnot-nodes");
+  const marker = byId("carnot-marker");
+  const badge = byId("carnot-badge");
+  const piston = byId("carnot-piston");
+  const pistonDirection = byId("carnot-direction");
+  const gas = byId("carnot-gas");
+  const heat = byId("carnot-heat");
+  const valveControls = ["inlet", "outlet"].map(name => ({
+    name,
+    status:byId("carnot-" + name),
+    drawing:byId("carnot-" + name + "-valve"),
+    flow:byId("carnot-" + name + "-flow"),
+    label:byId("carnot-" + name + "-label")
+  }));
+  let sequence = stages;
+  let position = 0;
+  let playing = false;
+  let frame = 0;
+  let lastTime = null;
+  let displayedStage = null;
+
+  function svg(tag, attributes, parent, content) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    if (content !== undefined) element.textContent = content;
+    parent.append(element);
+    return element;
+  }
+
+  const pressureLimit = Math.ceil(points[3].pressure);
+  const x = volume => 62 + 452 * volume;
+  const y = pressure => 248 - 216 * pressure / pressureLimit;
+  const plotPoint = point => [x(point.volume), y(point.pressure)];
+
+  function sample(stage, progress) {
+    const start = points[stage.from];
+    const end = points[stage.to];
+    if (progress === 0) return start;
+    if (progress === 1) return end;
+    const volume = start.volume + (end.volume - start.volume) * progress;
+    return {volume, pressure:start.pressure * (start.volume / volume) ** stage.power};
+  }
+
+  const axisColor = chartPalette.axes;
+  const gridColor = chartPalette.line;
+  for (const volume of [.2, .4, .6, .8, 1]) {
+    svg("line", {x1:x(volume), x2:x(volume), y1:27, y2:y(0), stroke:gridColor}, axes);
+    svg("text", {x:x(volume), y:267, "text-anchor":"middle", "font-size":14}, axes, decimal.format(volume));
+  }
+  for (let pressure = 1; pressure <= pressureLimit; pressure++) {
+    svg("line", {x1:x(0), x2:552, y1:y(pressure), y2:y(pressure), stroke:gridColor}, axes);
+    svg("text", {x:51, y:y(pressure) + 5, "text-anchor":"end", "font-size":14}, axes, String(pressure));
+  }
+  const cylinderGuides = byId("carnot-cylinder-guides");
+  for (const [label, volume] of [["PMS",minimumVolume],["PMI",1]]) {
+    const column = x(volume);
+    const height = pistonY(volume);
+    svg("line", {x1:column, x2:column, y1:29, y2:y(0), stroke:axisColor, "stroke-dasharray":"2 6", opacity:.62}, axes);
+    svg("text", {x:column, y:287, "text-anchor":"middle", "font-size":14}, axes, label);
+    svg("line", {x1:67, x2:97, y1:height, y2:height, stroke:axisColor, "stroke-dasharray":"3 4"}, cylinderGuides);
+    svg("text", {x:62, y:height + 4, "text-anchor":"end", "font-size":13}, cylinderGuides, label);
+  }
+  svg("path", {d:"M62 23V248H558", fill:"none", stroke:axisColor, "stroke-width":1.6}, axes);
+  svg("text", {x:18, y:20, class:"axis-label", "font-size":16}, axes, "p (bar)");
+  svg("text", {x:565, y:269, class:"axis-label", "text-anchor":"end", "font-size":16}, axes, "V/V₁");
+
+  const idealPaths = idealStages.map(stage => Array.from({length:41}, (_, index) => plotPoint(sample(stage, index / 40))));
+  const polyline = points => "M" + points.map(point => point.join(",")).join("L");
+  byId("carnot-area").setAttribute("d", polyline(idealPaths.flat()) + "Z");
+  const curveElements = new Map(idealStages.map((stage, index) => [stage, svg("path", {
+    d:polyline(idealPaths[index]), fill:"none", stroke:stage.color, "stroke-width":2.6
+  }, curves)]));
+  const auxiliaryPath = svg("path", {d:polyline([plotPoint(points[0]), plotPoint(points[1])]),
+    fill:"none", stroke:phaseInk.exhaust, "stroke-width":2.4, "stroke-dasharray":"6 5"}, curves);
+
+  function arrow(stage, progress, parent) {
+    const [px, py] = plotPoint(sample(stage, progress));
+    const [nextX, nextY] = plotPoint(sample(stage, progress + .02));
+    const angle = Math.atan2(nextY - py, nextX - px) * 180 / Math.PI;
+    return svg("path", {d:"M-7 -5L0 0L-7 5", transform:`translate(${px} ${py}) rotate(${angle})`,
+      fill:"none", stroke:stage.color, "stroke-width":2.4}, parent);
+  }
+
+  idealStages.forEach(stage => arrow(stage, .61, curves));
+  const admissionArrow = arrow(stages[0], .63, curves);
+  const exhaustArrow = arrow(stages.at(-1), .63, curves);
+  const labelOffsets = [[-5,21],[10,7],[5,19],[-14,-9],[5,-11]];
+  const nodeElements = points.map((point, index) => {
+    const [px, py] = plotPoint(point);
+    const [dx, dy] = labelOffsets[index];
+    const group = svg("g", {}, nodes);
+    svg("circle", {cx:px, cy:py, r:4, fill:chartPalette.white, stroke:chartPalette.ink, "stroke-width":1.4}, group);
+    const text = svg("text", {x:px + dx, y:py + dy, "font-size":17, class:"node-label"}, group, String(index));
+    return {group, text};
+  });
+
+  const buttons = new Map(stages.map(stage => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "process";
+    button.style.setProperty("--phase-color", stage.color);
+    if (stage.valve) button.setAttribute("data-auxiliary", "");
+    button.innerHTML = `<span class="process-index">${stage.from} → ${stage.to}</span><span><b>${stage.name}</b><small>${stage.detail}</small></span>`;
+    button.addEventListener("click", () => seek(sequence.indexOf(stage) + .44));
+    byId("carnot-phase-buttons").append(button);
+    return [stage, button];
+  }));
+
+  const activeIndex = () => Math.min(Math.floor(position), sequence.length - 1);
+
+  function showStage(stage) {
+    displayedStage = stage;
+    badge.textContent = `${stage.from} → ${stage.to} · ${stage.name}`;
+    badge.style.setProperty("--phase-color", stage.color);
+    byId("carnot-description").textContent = stage.description;
+    const mass = {inlet:"Aumenta", outlet:"Disminuye"};
+    byId("carnot-mass").textContent = mass[stage.valve] ?? "Constante";
+    byId("carnot-heat-status").textContent = stage.heat;
+    gas.setAttribute("fill", stage.color);
+    heat.setAttribute("stroke", stage.color);
+    heat.setAttribute("opacity", stage.focus ? "1" : "0");
+    if (stage.focus) heat.setAttribute("d", stage.focus === "hot" ? "M170 42v39m-6-7 6 7 6-7" : "M170 81V42m-6 7 6-7 6 7");
+    for (const valve of valveControls) {
+      const open = stage.valve === valve.name;
+      const center = valve.name === "inlet" ? 134 : 206;
+      valve.status.textContent = open ? "Abierta" : "Cerrada";
+      valve.status.classList.toggle("open", open);
+      valve.drawing.setAttribute("d", open ? `M${center - 4} 65l8 12` : `M${center - 8} 74h16`);
+      valve.drawing.setAttribute("stroke", open ? stage.color : phaseInk.exhaust);
+      valve.flow.style.display = open ? "" : "none";
+      valve.label.style.fill = open ? stage.color : "";
+    }
+    for (const [process, button] of buttons) setPressed(button, process === stage);
+    for (const [process, curve] of curveElements) {
+      curve.setAttribute("stroke-width", process === stage ? "4" : "2.6");
+    }
+    auxiliaryPath.setAttribute("stroke", stage.valve ? stage.color : phaseInk.exhaust);
+    admissionArrow.style.display = stage.valve === "inlet" ? "" : "none";
+    exhaustArrow.style.display = stage.valve === "outlet" ? "" : "none";
+    marker.setAttribute("stroke", stage.color);
+  }
+
+  function renderCarnot() {
+    const index = activeIndex();
+    const stage = sequence[index];
+    const progress = position - index;
+    const point = sample(stage, progress);
+    const [px, py] = plotPoint(point);
+    if (stage !== displayedStage) showStage(stage);
+    marker.setAttribute("cx", px);
+    marker.setAttribute("cy", py);
+    const currentNode = progress < .002 ? stage.from : progress > .998 ? stage.to : -1;
+    nodeElements.forEach(({text}, index) => text.classList.toggle("is-current", index === currentNode));
+    const height = pistonY(point.volume);
+    gas.setAttribute("height", height - pistonTop);
+    piston.setAttribute("transform", `translate(0 ${height})`);
+    if (point.volume === minimumVolume) pistonDirection.textContent = "En el PMS";
+    else if (point.volume === 1) pistonDirection.textContent = "En el PMI";
+    else pistonDirection.textContent = points[stage.to].volume > points[stage.from].volume ? "Baja" : "Sube";
+    byId("carnot-volume").textContent = number.format(point.volume);
+    byId("carnot-pressure").textContent = number.format(point.pressure) + " bar";
+    byId("carnot-temperature").textContent = stage.valve ? "—" : integer.format(coldTemperature * point.pressure * point.volume / basePressure) + " K";
+    slider.value = position;
+    slider.setAttribute("aria-valuetext", `${stage.name}, ${Math.round(progress * 100)} % de la fase`);
+  }
+
+  function setPlaying(value) {
+    playing = value;
+    cancelAnimationFrame(frame);
+    lastTime = null;
+    byId("carnot-play-label").textContent = playing ? "Pausar" : "Reproducir";
+    byId("carnot-play-icon").setAttribute("d", playing ? "M6 4h3v12H6zm6 0h3v12h-3z" : "m6 4 10 6-10 6Z");
+    if (playing) {
+      if (position === sequence.length) position = 0;
+      frame = requestAnimationFrame(animateCarnot);
+    }
+  }
+
+  function animateCarnot(time) {
+    const elapsed = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, .06);
+    lastTime = time;
+    position = mod(position + elapsed / 2.5, sequence.length);
+    renderCarnot();
+    frame = requestAnimationFrame(animateCarnot);
+  }
+
+  function seek(target) {
+    setPlaying(false);
+    position = target;
+    renderCarnot();
+  }
+
+  function updateSequence() {
+    const enabled = auxiliaryControl.checked;
+    const oldIndex = activeIndex();
+    const oldStage = sequence[oldIndex];
+    const progress = position - oldIndex;
+    sequence = enabled ? stages : idealStages;
+    slider.max = sequence.length;
+    auxiliaryPath.style.display = enabled ? "" : "none";
+    nodeElements[0].group.style.display = enabled ? "" : "none";
+    byId("carnot-auxiliary-note").hidden = !enabled;
+    graph.setAttribute("aria-label", "Ciclo de Carnot directo. El lazo horario empieza en el punto 1, en el volumen máximo." +
+      (enabled ? " La admisión y el escape comparten un tramo discontinuo a 1 bar entre los puntos 0 y 1." : ""));
+    for (const [stage, button] of buttons) button.hidden = Boolean(stage.valve && !enabled);
+    const newIndex = sequence.indexOf(oldStage);
+    seek(newIndex < 0 ? 0 : newIndex + progress);
+  }
+
+  byId("carnot-play").addEventListener("click", () => setPlaying(!playing));
+  byId("carnot-previous").addEventListener("click", () => seek(mod(activeIndex() - 1, sequence.length) + .44));
+  byId("carnot-next").addEventListener("click", () => seek(mod(activeIndex() + 1, sequence.length) + .44));
+  byId("carnot-reset").addEventListener("click", () => seek(0));
+  slider.addEventListener("input", () => seek(slider.valueAsNumber));
+  auxiliaryControl.addEventListener("change", updateSequence);
+  updateSequence();
+  return {pause:() => setPlaying(false)};
+})();
+</script>
+</body>
+</html>

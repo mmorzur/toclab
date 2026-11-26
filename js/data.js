@@ -55,6 +55,30 @@ window.SITE_DATA = {
       "acceso": "restringido",
       "estado": "piloto",
       "plataforma": "ChatGPT"
+    },
+    {
+      "id": "motor-termico-4-cilindros",
+      "titulo": "Motor térmico de cuatro cilindros",
+      "resumen": "Simula un motor de gasolina de cuatro tiempos. Permite seguir el ciclo Otto en un diagrama p‑V y modificar la cilindrada y la relación de compresión en el banco de pruebas.",
+      "categoria": "Tecnología e Ingeniería II",
+      "icono": "grid",
+      "url": "apps/motor-termico/index.html",
+      "fechaAlta": "2026-11-26",
+      "acceso": "publico",
+      "estado": "publicada",
+      "plataforma": "GitHub Pages"
+    },
+    {
+      "id": "bomba-de-calor",
+      "titulo": "Bomba de calor y máquina frigorífica",
+      "resumen": "Compara los modos de calefacción y refrigeración. Permite variar las temperaturas de los focos, observar cómo cambia el coeficiente de rendimiento (COP) y seguir los intercambios de calor y trabajo en el ciclo inverso.",
+      "categoria": "Tecnología e Ingeniería II",
+      "icono": "compass",
+      "url": "apps/bomba-de-calor/index.html",
+      "fechaAlta": "2026-11-26",
+      "acceso": "publico",
+      "estado": "publicada",
+      "plataforma": "GitHub Pages"
     }
   ],
   "proyectos": [],

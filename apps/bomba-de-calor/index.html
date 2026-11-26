@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9fafc">
+  <meta name="description" content="Simula el circuito de una bomba de calor y una máquina frigorífica. Calcula el COP, el trabajo y los calores para Tecnología e Ingeniería II.">
+  <title>Bomba de calor y máquina frigorífica · TOC LAB</title>
+  <link rel="icon" href="./assets/toclab-favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#simulador">Saltar al simulador</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><img class="brand-mark" src="./assets/toclab-icon.png" alt="" width="46" height="46"><span>TOC <b>LAB</b></span></div>
+      <nav class="tabs" aria-label="Secciones del simulador">
+        <div role="tablist" aria-label="Laboratorio">
+          <button type="button" id="tab-sim" role="tab" aria-selected="true" aria-controls="sim">Simulación</button>
+          <button type="button" id="tab-bank" role="tab" aria-selected="false" aria-controls="bank" tabindex="-1">Banco de pruebas</button>
+          <button type="button" id="tab-tasks" role="tab" aria-selected="false" aria-controls="tasks" tabindex="-1">Retos de aula</button>
+        </div>
+      </nav>
+      <span class="top-course">Tecnología e Ingeniería II <span class="course-separator">/</span> 2.º Bachillerato</span>
+    </div>
+  </header>
+  <main class="shell" id="simulador">
+    <div class="intro">
+      <p class="eyebrow">Sistemas mecánicos <span></span> Máquinas térmicas</p>
+      <h1>Bomba de calor y <span class="title-accent">máquina frigorífica</span></h1>
+      <p>Cambia la temperatura de un foco, observa el efecto en el COP y justifícalo con el balance de energía.</p>
+    </div>
+    <a class="mobile-jump" href="#settings">Ir a controles</a>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section id="sim" class="card simulation-card" role="tabpanel" aria-labelledby="tab-sim" tabindex="0">
+          <div class="section-heading">
+            <div><h2 id="sim-view-title">Equipo split reversible</h2><p id="sim-view-subtitle">Compresión de vapor · vista 3D</p></div>
+            <span class="run-status" id="run-status">En pausa</span>
+          </div>
+
+          <div class="sim-toolbar">
+            <div class="view-selector" role="group" aria-label="Vista del simulador">
+              <button type="button" class="button secondary" data-sim-view="split" aria-controls="split-viewer" aria-pressed="true">Equipo split 3D</button>
+              <button type="button" class="button secondary" data-sim-view="diagram" aria-controls="viewer" aria-pressed="false">Circuito 2D</button>
+              <button type="button" class="button secondary" data-sim-view="pv" aria-controls="pv-view" aria-pressed="false">Diagramas p-v</button>
+            </div>
+            <div class="playback">
+              <div class="play-buttons">
+                <button type="button" class="button primary" id="play"><span class="play-glyph" aria-hidden="true"></span><span id="play-text">Reproducir</span></button>
+                <button type="button" class="button secondary" id="next">Siguiente fase</button>
+                <button type="button" class="button text-button" id="cycle-reset">Reiniciar ciclo</button>
+              </div>
+              <span id="phase-count">Fase 1 de 4</span>
+            </div>
+          </div>
+
+          <div class="viewer split-viewer" id="split-viewer">
+            <div class="viewer-header">
+              <span><i class="dot fluid-dot" aria-hidden="true"></i><span id="split-mode">Calefacción</span></span>
+              <button type="button" class="split-reset" id="split-camera-reset">Restablecer vista</button>
+            </div>
+            <canvas id="split-canvas" tabindex="0" role="img" aria-label="Equipo split reversible en 3D" aria-describedby="split-camera-help split-sign-note">
+              Las partes y transferencias del equipo se indican a continuación.
+            </canvas>
+            <p class="split-camera-help" id="split-camera-help">Arrastra o usa las flechas para girar. Pulsa Inicio para centrar la vista.</p>
+            <div class="split-flows">
+              <div id="split-indoor-card" class="split-flow" data-thermal="hot">
+                <span class="split-flow-sign" id="split-indoor-sign">−Q</span>
+                <div><strong>Unidad interior</strong><small id="split-indoor-role">Condensador · cede calor</small></div>
+                <output id="split-indoor-heat" aria-live="off">—</output>
+              </div>
+              <div id="split-outdoor-card" class="split-flow" data-thermal="cold">
+                <span class="split-flow-sign" id="split-outdoor-sign">+Q</span>
+                <div><strong>Unidad exterior</strong><small id="split-outdoor-role">Evaporador · absorbe calor</small></div>
+                <output id="split-outdoor-heat" aria-live="off">—</output>
+              </div>
+              <div class="split-flow work-flow" data-thermal="work">
+                <span class="split-flow-sign">+W</span>
+                <div><strong>Compresor</strong><small>La red entrega el trabajo (−W)</small></div>
+                <output id="split-work" aria-live="off">—</output>
+              </div>
+            </div>
+          </div>
+
+          <details class="split-details" id="split-details">
+            <summary>Partes del split y convenio de signos</summary>
+            <ul class="split-parts">
+              <li><strong>1. Batería interior</strong> y ventilador. El aire de la estancia atraviesa la batería y vuelve a la misma estancia.</li>
+              <li><strong>2. Batería exterior</strong> y ventilador. Intercambian calor con el aire exterior.</li>
+              <li><strong>3. Compresor.</strong> En la unidad exterior, recibe trabajo y eleva la presión del refrigerante.</li>
+              <li><strong>4. Válvula de expansión.</strong> Reduce la presión del refrigerante antes del evaporador.</li>
+              <li><strong>5. Tuberías.</strong> Conectan las dos unidades y transportan refrigerante.</li>
+            </ul>
+            <p id="split-sign-note">El circuito recibe <strong>+Q</strong> en el evaporador y entrega <strong>−Q</strong> en el condensador. El compresor recibe <strong>+W</strong>. La red eléctrica entrega esa misma energía, representada como <strong>−W</strong> desde el lado de la red.</p>
+            <p>Las flechas que salen de las rejillas muestran el sentido del aire. Las flechas rotuladas +Q y −Q indican el sentido de la transferencia de calor. La animación representa el flujo de forma cualitativa.</p>
+          </details>
+
+          <div class="viewer" id="viewer" data-phase="0" hidden>
+            <div class="viewer-header">
+              <span><i class="dot fluid-dot"></i><span id="viewer-fluid">Refrigerante genérico</span></span>
+              <span id="viewer-mode">Calefacción · Bomba de calor</span>
+            </div>
+            <div class="drawing" id="drawing">
+              <svg viewBox="0 0 720 348" id="circuit" role="img" aria-labelledby="diagram-title diagram-description">
+                <title id="diagram-title">Circuito de compresión de vapor</title>
+                <desc id="diagram-description">El refrigerante circula por el compresor, el condensador, la válvula de expansión y el evaporador. El evaporador absorbe calor del foco frío, el compresor recibe trabajo y el condensador cede calor al foco caliente.</desc>
+                <defs>
+                  <marker id="flow-cold" viewBox="0 0 9 9" refX="7" refY="4.5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 8 4.5 0 8" fill="none" class="marker-cold" stroke-width="1.6"/></marker>
+                  <marker id="flow-hot" viewBox="0 0 9 9" refX="7" refY="4.5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 8 4.5 0 8" fill="none" class="marker-hot" stroke-width="1.6"/></marker>
+                  <marker id="flow-work" viewBox="0 0 9 9" refX="7" refY="4.5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 8 4.5 0 8" fill="none" class="marker-work" stroke-width="1.6"/></marker>
+                </defs>
+
+                <path class="pipe-base" d="M214 185V111Q214 74 251 74H469Q506 74 506 111V257Q506 294 469 294H251Q214 294 214 257Z"/>
+                <g fill="none" stroke-width="3.5" stroke-linecap="round">
+                  <path id="segment-0" class="pipe cold-line" d="M214 183V111Q214 74 251 74H360"/>
+                  <path id="segment-1" class="pipe hot-line" d="M360 74H469Q506 74 506 111V183"/>
+                  <path id="segment-2" class="pipe hot-line" d="M506 183V257Q506 294 469 294H360"/>
+                  <path id="segment-3" class="pipe cold-line" d="M360 294H251Q214 294 214 257V183"/>
+                  <path class="cold-line" d="M246 74H278" marker-end="url(#flow-cold)"/>
+                  <path class="hot-line" d="M506 117V139" marker-end="url(#flow-hot)"/>
+                  <path class="hot-line" d="M471 294H441" marker-end="url(#flow-hot)"/>
+                  <path class="cold-line" d="M214 254V230" marker-end="url(#flow-cold)"/>
+                </g>
+
+                <g class="cold-focus">
+                  <rect x="10" y="132" width="128" height="103" rx="12"/>
+                  <path class="focus-symbol" d="M31 147v16m-7-12 14 8m0-8-14 8"/>
+                  <text class="focus-tag" x="45" y="159">FOCO FRÍO</text>
+                  <text class="focus-temperature" id="cold-temp" x="24" y="192">6 °C</text>
+                  <text class="focus-place" id="cold-place" x="24" y="217">Exterior</text>
+                </g>
+                <g class="hot-focus">
+                  <rect x="582" y="132" width="128" height="103" rx="12"/>
+                  <path class="focus-symbol" d="M600 162c-4-5 4-8 0-14m6 14c-4-5 4-8 0-14m6 14c-4-5 4-8 0-14"/>
+                  <text class="focus-tag" x="618" y="159">FOCO CALIENTE</text>
+                  <text class="focus-temperature" id="hot-temp" x="596" y="192">24 °C</text>
+                  <text class="focus-place" id="hot-place" x="596" y="217">Interior</text>
+                </g>
+
+                <g class="exchange cold-exchange">
+                  <path d="M139 183H185" marker-end="url(#flow-cold)"/>
+                  <text x="163" y="168">Q<tspan class="subscript">f</tspan></text>
+                </g>
+                <g class="exchange hot-exchange">
+                  <path d="M531 183H580" marker-end="url(#flow-hot)"/>
+                  <text x="555" y="168">Q<tspan class="subscript">c</tspan></text>
+                </g>
+                <g class="exchange work-exchange">
+                  <path d="M360 22V44" marker-end="url(#flow-work)"/>
+                  <text x="376" y="28">W</text>
+                </g>
+                <circle class="tracer" id="tracer" r="5" cx="214" cy="183"/>
+
+                <g class="component" data-component="0" transform="translate(360 74)">
+                  <rect x="-23" y="-23" width="46" height="46" rx="10"/>
+                  <path d="M-9-10 11-6V6L-9 10Z M-6 0H5"/>
+                  <text x="0" y="46">Compresor</text>
+                </g>
+                <g class="component" data-component="1" transform="translate(506 183)">
+                  <rect x="-23" y="-23" width="46" height="46" rx="10"/>
+                  <path d="M-12-9H8Q13-9 13-5T8-1H-8Q-13-1-13 3T-8 7H12"/>
+                  <text x="0" y="47">Condensador</text>
+                </g>
+                <g class="component" data-component="2" transform="translate(360 294)">
+                  <rect x="-23" y="-23" width="46" height="46" rx="10"/>
+                  <path d="M-12-9 12 9V-9L-12 9Z M0 0V-10"/>
+                  <text x="0" y="46">Válvula de expansión</text>
+                </g>
+                <g class="component" data-component="3" transform="translate(214 183)">
+                  <rect x="-23" y="-23" width="46" height="46" rx="10"/>
+                  <path d="M-12-9H8Q13-9 13-5T8-1H-8Q-13-1-13 3T-8 7H12"/>
+                  <text x="0" y="47">Evaporador</text>
+                </g>
+              </svg>
+            </div>
+            <div class="mobile-foci">
+              <span><span>Foco frío · <span id="mobile-cold-place">Exterior</span></span><strong id="mobile-cold-temp">6 °C</strong></span>
+              <span><span>Foco caliente · <span id="mobile-hot-place">Interior</span></span><strong id="mobile-hot-temp">24 °C</strong></span>
+            </div>
+            <div class="viewer-legend"><span><i class="dot cold-dot"></i>Baja presión</span><span><i class="dot hot-dot"></i>Alta presión</span><span><i class="dot work-dot"></i>Trabajo de entrada</span></div>
+          </div>
+
+          <div id="pv-view" class="pv-view" hidden>
+            <p class="pv-mode" id="pv-mode"></p>
+            <div class="phase-grid pv-phase-grid" role="group" aria-label="Tramo de los diagramas">
+              <button type="button" data-phase-button="0" aria-pressed="true"><span>1–2</span> Compresión</button>
+              <button type="button" data-phase-button="1" aria-pressed="false"><span>2–3</span> Cesión de calor</button>
+              <button type="button" data-phase-button="2" aria-pressed="false"><span>3–4</span> Expansión</button>
+              <button type="button" data-phase-button="3" aria-pressed="false"><span>4–1</span> Absorción de calor</button>
+            </div>
+            <div class="pv-grid">
+              <figure class="pv-figure">
+                <figcaption>
+                  <h3>Carnot inverso</h3>
+                  <p>Gas ideal · ciclo reversible</p>
+                </figcaption>
+                <svg class="pv-plot" id="pv-carnot" viewBox="0 0 370 250" role="img" aria-labelledby="pv-carnot-title pv-carnot-desc">
+                  <title id="pv-carnot-title">Diagrama presión–volumen específico del Carnot inverso</title>
+                  <desc id="pv-carnot-desc">Ciclo antihorario. De 1 a 2, compresión adiabática. De 2 a 3, compresión isotérmica en el foco caliente. De 3 a 4, expansión adiabática. De 4 a 1, expansión isotérmica en el foco frío.</desc>
+                </svg>
+                <div class="pv-process-description">
+                  <strong class="pv-process-title"></strong>
+                  <p class="pv-process-copy"></p>
+                </div>
+              </figure>
+              <figure class="pv-figure">
+                <figcaption>
+                  <h3>Compresión de vapor</h3>
+                  <p>Refrigerante con cambio de fase · modelo del split</p>
+                </figcaption>
+                <svg class="pv-plot" id="pv-vapor" viewBox="0 0 370 250" role="img" aria-labelledby="pv-vapor-title pv-vapor-desc">
+                  <title id="pv-vapor-title">Diagrama presión–volumen específico de compresión de vapor</title>
+                  <desc id="pv-vapor-desc">Ciclo antihorario. De 1 a 2, compresión desde vapor saturado hasta vapor sobrecalentado. De 2 a 3, cesión de calor a presión alta hasta líquido saturado. De 3 a 4, estrangulamiento hasta mezcla de líquido y vapor a presión baja. De 4 a 1, evaporación a presión baja.</desc>
+                </svg>
+                <div class="pv-process-description">
+                  <strong class="pv-process-title"></strong>
+                  <p class="pv-process-copy"></p>
+                </div>
+              </figure>
+            </div>
+            <p class="pv-caption">Los dos ciclos recorren los estados en <strong>sentido antihorario</strong>. La línea discontinua <strong>3–4</strong> del split une la entrada y la salida de la válvula de expansión.</p>
+            <details class="pv-method">
+              <summary>Interpretar los diagramas</summary>
+              <p>Las escalas son cualitativas. En Carnot, se usan dos isotermas y dos adiabáticas reversibles de un gas ideal. El área encerrada representa el módulo del trabajo neto específico para esa representación reversible.</p>
+              <p>En el split, la campana delimita la región donde coexisten líquido y vapor. La válvula se modeliza con entalpía aproximadamente constante. La unión discontinua indica sus dos estados de referencia. Las presiones y volúmenes del dibujo son ilustrativos.</p>
+            </details>
+          </div>
+
+          <div class="phase-grid" id="sim-phase-grid" aria-label="Fases del ciclo">
+            <button type="button" data-phase-button="0" aria-pressed="true"><span>1</span> Compresión</button>
+            <button type="button" data-phase-button="1" aria-pressed="false"><span>2</span> Condensación</button>
+            <button type="button" data-phase-button="2" aria-pressed="false"><span>3</span> Expansión</button>
+            <button type="button" data-phase-button="3" aria-pressed="false"><span>4</span> Evaporación</button>
+          </div>
+          <div class="phase-detail card" id="phase-detail">
+            <h3 id="phase-title">Compresión</h3>
+            <p id="phase-copy"></p>
+            <p class="phase-energy" id="phase-energy"></p>
+          </div>
+        </section>
+
+        <section id="bank" role="tabpanel" aria-labelledby="tab-bank" tabindex="0" hidden>
+          <div class="section-heading"><div><h2>Banco de pruebas</h2><p>Elige qué dato conoces y comprueba el balance de energía.</p></div></div>
+          <div class="card bank-card">
+            <h3>Datos del problema</h3>
+            <div class="presets" aria-label="Casos de referencia">
+              <button type="button" class="button secondary" data-preset="winter">Invernadero · invierno</button>
+              <button type="button" class="button secondary" data-preset="summer">Invernadero · verano</button>
+            </div>
+            <div class="bank-fields">
+              <label>Dato conocido
+                <select id="given"><option value="power">Potencia de entrada</option><option value="heat">Calor útil</option></select>
+              </label>
+              <div id="power-field">
+                <label for="power">Potencia de entrada</label>
+                <div class="entry"><input id="power" type="number" step="any" min="0.01" max="20" aria-describedby="power-unit power-error"><span id="power-unit">kW</span></div>
+                <small id="power-error" class="field-error" hidden></small>
+              </div>
+              <div id="heat-field" hidden>
+                <label for="heat">Calor útil <span id="given-symbol">Q<sub>c</sub></span></label>
+                <div class="entry"><input id="heat" type="number" step="any" min="0.01" max="1000000" aria-describedby="heat-unit heat-error"><span id="heat-unit">kJ</span></div>
+                <small id="heat-error" class="field-error" hidden></small>
+              </div>
+              <div>
+                <label for="minutes">Tiempo</label>
+                <div class="entry"><input id="minutes" type="number" step="any" min="0.1" max="1440" aria-describedby="minutes-unit minutes-error"><span id="minutes-unit">min</span></div>
+                <small id="minutes-error" class="field-error" hidden></small>
+              </div>
+            </div>
+            <p class="field-hint" id="bank-case"></p>
+          </div>
+          <div class="card bank-card" id="bank-computation">
+            <h3>De los datos al resultado</h3>
+            <dl class="calculation" id="calculation"></dl>
+            <div class="balance-box">
+              <h4>Balance de energía</h4>
+              <div class="balance-bars" id="balance-bars" aria-label="Comparación proporcional de los calores y el trabajo"></div>
+            </div>
+          </div>
+          <details class="card bank-card model">
+            <summary>Modelo, rangos y fuentes</summary>
+            <div class="model-body">
+              <p>El sistema opera entre dos focos a temperatura constante. El modelo usa el <strong>Carnot inverso</strong> como límite reversible. El circuito dibujado muestra las etapas de una máquina de <strong>compresión de vapor</strong>. Los flujos son totales del intervalo elegido.</p>
+              <p><strong>Convención.</strong> Q<sub>f</sub> entra desde el foco frío, W entra al compresor y Q<sub>c</sub> sale al foco caliente. Se escriben como magnitudes positivas: <strong>Q<sub>c</sub> = Q<sub>f</sub> + W</strong>. El COP es adimensional y puede superar 1 porque compara calor transportado con trabajo aportado.</p>
+              <p><strong>Ecuaciones.</strong> T (K) = θ (°C) + 273,15. Para calefacción, COP<sub>Carnot</sub> = T<sub>c</sub>/(T<sub>c</sub> − T<sub>f</sub>) y el calor útil es Q<sub>c</sub>. Para refrigeración, COP<sub>Carnot</sub> = T<sub>f</sub>/(T<sub>c</sub> − T<sub>f</sub>) y el calor útil es Q<sub>f</sub>. En cada ejercicio, COP = (fracción de Carnot / 100) × COP<sub>Carnot</sub>. W = P<sub>entrada</sub> × t y Q<sub>útil</sub> = COP × W. Con kW y s se obtiene kJ.</p>
+              <p><strong>Rangos del simulador.</strong> Interior de −20 a 45 °C y exterior de −30 a 60 °C, con foco caliente al menos 1 K por encima del frío. Al cambiar de modo, se ajusta la temperatura exterior para invertir el salto térmico dentro del rango permitido. Fracción de Carnot de 1 a 100 % y, en calefacción, COP &gt; 1 para que Q<sub>f</sub> sea positivo. Potencia de 0,01 a 20 kW, tiempo de 0,1 a 1.440 min y calor útil introducido de 0,01 a 1.000.000 kJ.</p>
+              <p><strong>Alcance.</strong> La fracción de Carnot es un dato de ejercicio. En un equipo real depende de las condiciones de funcionamiento y del diseño. El refrigerante se identifica en el esquema, mientras que el cálculo emplea únicamente las temperaturas y el dato de rendimiento. El modelo queda limitado al balance global y al esquema cualitativo de las fases.</p>
+              <ul class="sources">
+                <li><a href="https://www.juntadeandalucia.es/economiaconocimientoempresasyuniversidad/sguit/examanes_anios_anteriores/selectividad/sel_2026-2027-Orientaciones_tecnnologia_ingenieria.pdf">Orientaciones oficiales PAU Andalucía 2026/27</a> · Bloque C2 y modelo del invernadero.</li>
+                <li><a href="https://www.juntadeandalucia.es/boja/2023/104/37">Orden andaluza de 30 de mayo de 2023</a> · Saber TECI.2.C.2 y criterio 4.2, en el apartado de máquinas frigoríficas y bombas de calor.</li>
+                <li>Tecnología e Ingeniería II (Donostiarra), pp. 106–107, y relación de problemas de la ponencia, bloque C, problema 4.</li>
+                <li><a href="https://www.nist.gov/publications/selected-thermodynamic-properties-mixtures-r-32-difluoromethane-r-125-pentafluoroethane">NIST TN 1397</a> · Designaciones y propiedades de los refrigerantes.</li>
+              </ul>
+            </div>
+          </details>
+        </section>
+
+        <section id="tasks" role="tabpanel" aria-labelledby="tab-tasks" tabindex="0" hidden>
+          <div class="section-heading"><div><h2>Retos de aula</h2><p>Predice el cambio antes de tocar los controles. Después, compara dos lecturas y explica la diferencia.</p></div></div>
+          <article class="card challenge">
+            <p class="eyebrow">Salto térmico</p><h3>Una noche más fría</h3>
+            <p>En el invernadero, el exterior pasa de 10 a 0 °C. Mantén el interior a 25 °C, la potencia a 4 kW y la fracción de Carnot al 35 %.</p>
+            <fieldset><legend>¿Qué pasará con el COP de calefacción?</legend><label><input type="radio" name="prediction-1"> Aumentará</label><label><input type="radio" name="prediction-1"> Disminuirá</label><label><input type="radio" name="prediction-1"> Se mantendrá</label></fieldset>
+            <p class="challenge-prompt">Anota los dos COP y explica por qué se entrega una cantidad distinta de calor con el mismo trabajo de entrada.</p>
+            <button type="button" class="button secondary" data-experiment="winter">Cargar condiciones iniciales</button>
+            <details><summary>Comprobar la explicación</summary><p>El salto térmico pasa de 15 a 25 K. Como T<sub>c</sub> y la fracción de Carnot se mantienen, COP = 0,35 × T<sub>c</sub>/ΔT baja de 6,96 a 4,17. Para 5 h, con W = 72 MJ en ambos casos, Q<sub>c</sub> baja de 500,89 a 300,54 MJ.</p></details>
+          </article>
+          <article class="card challenge">
+            <p class="eyebrow">Calor útil</p><h3>Los mismos focos, dos objetivos</h3>
+            <p>Usa Carnot (100 %) con un foco a 20 °C y otro a 5 °C. En calefacción, el interior está a 20 °C. Para estudiar refrigeración, cambia de modo y asigna 5 °C al interior y 20 °C al exterior.</p>
+            <fieldset><legend>¿En qué modo será mayor el COP?</legend><label><input type="radio" name="prediction-2"> Calefacción</label><label><input type="radio" name="prediction-2"> Refrigeración</label><label><input type="radio" name="prediction-2"> Serán iguales</label></fieldset>
+            <p class="challenge-prompt">Comprueba cuánto se diferencian los dos COP y justifica ese valor con Q<sub>c</sub> = Q<sub>f</sub> + W.</p>
+            <button type="button" class="button secondary" data-experiment="comparison">Cargar condiciones iniciales</button>
+            <details><summary>Comprobar la explicación</summary><p>Con estos mismos focos, los COP de Carnot son 19,54 y 18,54, respectivamente. Dividir el balance entre W da Q<sub>c</sub>/W = Q<sub>f</sub>/W + 1.</p></details>
+          </article>
+          <article class="card challenge">
+            <p class="eyebrow">Potencia y energía</p><h3>Más tiempo de refrigeración</h3>
+            <p>En verano, compara 300 y 600 minutos de funcionamiento a 4 kW con el interior a 25 °C y el exterior a 35 °C.</p>
+            <fieldset><legend>Al duplicar el tiempo, ¿qué se duplica?</legend><label><input type="radio" name="prediction-3"> El COP</label><label><input type="radio" name="prediction-3"> El trabajo y el calor extraído</label><label><input type="radio" name="prediction-3"> La potencia</label></fieldset>
+            <p class="challenge-prompt">Registra el trabajo y el calor extraído en ambos ensayos. Explica el papel del tiempo en W = P × t.</p>
+            <button type="button" class="button secondary" data-experiment="summer" data-experiment-tab="bank">Cargar condiciones iniciales</button>
+            <details><summary>Comprobar la explicación</summary><p>W pasa de 72 a 144 MJ y Q<sub>f</sub> de 751,34 a 1.502,68 MJ. La potencia permanece en 4 kW y el COP en 10,44 porque las temperaturas y el porcentaje de Carnot se mantienen.</p></details>
+          </article>
+        </section>
+
+        <section id="readings" class="readings" aria-labelledby="readings-heading" tabindex="-1">
+          <div class="readings-heading"><h2 id="readings-heading">Lecturas del sistema</h2><span id="period-text">Intervalo de 1 min</span></div>
+          <div class="metrics">
+            <div class="metric metric-cop"><span>COP <span id="cop-mode">calefacción</span></span><strong id="metric-cop">—</strong><small id="ideal-text">Carnot: —</small></div>
+            <div class="metric metric-cold"><span>Calor absorbido · Q<sub>f</sub></span><strong id="metric-cold">—</strong><small>Desde el foco frío</small></div>
+            <div class="metric metric-hot"><span>Calor cedido · Q<sub>c</sub></span><strong id="metric-hot">—</strong><small>Hacia el foco caliente</small></div>
+            <div class="metric metric-work"><span>Trabajo · W</span><strong id="metric-work">—</strong><small>Entrada al compresor</small></div>
+          </div>
+          <p class="visually-hidden" id="reading-announcement" aria-live="polite" aria-atomic="true"></p>
+        </section>
+      </div>
+
+      <aside class="card settings" id="settings" aria-labelledby="settings-title" tabindex="-1">
+        <div class="settings-heading"><h2 id="settings-title">Controles</h2></div>
+        <fieldset class="mode-control">
+          <legend>Modo de funcionamiento</legend>
+          <div class="segmented">
+            <button type="button" data-mode="heat" aria-pressed="true">Calefacción</button>
+            <button type="button" data-mode="cool" aria-pressed="false">Refrigeración</button>
+          </div>
+        </fieldset>
+        <p class="field-hint mode-hint" id="mode-hint">El calor útil se entrega al interior.</p>
+        <div class="temperature-fields">
+          <div>
+            <label for="indoor">Interior</label>
+            <div class="entry"><input id="indoor" type="number" step="any" min="-20" max="45" aria-describedby="indoor-unit indoor-role indoor-error"><span id="indoor-unit">°C</span></div>
+            <small class="temp-role" id="indoor-role">Foco caliente</small>
+            <small id="indoor-error" class="field-error" hidden></small>
+          </div>
+          <div>
+            <label for="outdoor">Exterior</label>
+            <div class="entry"><input id="outdoor" type="number" step="any" min="-30" max="60" aria-describedby="outdoor-unit outdoor-role outdoor-error"><span id="outdoor-unit">°C</span></div>
+            <small class="temp-role" id="outdoor-role">Foco frío</small>
+            <small id="outdoor-error" class="field-error" hidden></small>
+          </div>
+        </div>
+        <div class="factor-field">
+          <div class="factor-label"><label for="factor">Fracción de Carnot</label><div class="entry compact"><input id="factor" type="number" step="any" min="1" max="100" aria-describedby="factor-unit factor-hint factor-error"><span id="factor-unit">%</span></div></div>
+          <input type="range" id="factor-range" min="1" max="100" step="1" aria-label="Ajustar la fracción de Carnot" aria-describedby="factor-hint">
+          <div class="range-labels"><span>1 %</span><span>100 % · ideal</span></div>
+          <p class="field-hint" id="factor-hint">El 100 % reproduce el COP ideal para estas temperaturas.</p>
+          <small id="factor-error" class="field-error" hidden></small>
+        </div>
+        <div class="fluid-field">
+          <label for="fluid">Refrigerante</label>
+          <select id="fluid" aria-describedby="fluid-info fluid-note">
+            <option value="generic">Genérico</option><option value="r32">R-32 · Difluorometano</option><option value="r290">R-290 · Propano</option><option value="r134a">R-134a · Tetrafluoroetano</option>
+          </select>
+          <p class="field-hint" id="fluid-info">La animación muestra cambios de estado comunes a un circuito de compresión de vapor.</p>
+          <p class="field-hint subtle" id="fluid-note">En este modelo, el refrigerante no modifica el COP.</p>
+        </div>
+        <div class="settings-bottom">
+          <button type="button" class="button text-button" id="all-reset">Restablecer valores</button>
+          <a class="mobile-jump" href="#readings">Ver lecturas</a>
+        </div>
+        <p id="input-alert" class="input-alert" role="status" hidden></p>
+      </aside>
+    </div>
+    <noscript><p>Activa JavaScript para calcular las magnitudes y controlar el ciclo.</p></noscript>
+    <footer><span>TOC LAB · Tecnología e Ingeniería II</span><button class="footer-link" id="sources-link" type="button">Modelo y referencias</button></footer>
+  </main>
+</body>
+</html>
