@@ -1,8 +1,8 @@
 # Bomba de calor y máquina frigorífica
 
-Simulador didáctico autónomo para Tecnología e Ingeniería II. Sirve el contenido de `dist/` bajo su propia ruta HTTP y abre `index.html`. Todos los recursos del módulo usan rutas relativas. El sitio no necesita instalación, servicios externos ni almacenamiento.
+Simulador didáctico para Tecnología e Ingeniería II integrado en TOC LAB. GitHub Pages procesa `index.html` con la plantilla compartida de Jekyll. Para previsualizarlo en local, sirve el sitio completo con Jekyll desde la raíz del repositorio y abre `apps/bomba-de-calor/index.html`.
 
-Para incorporarlo a TOC LAB, copia el contenido de `dist/` a una carpeta del catálogo y enlaza su `index.html`, o enlaza directamente el sitio desplegado si el público coincide. `model.mjs` expone `calculate(input)`, los escenarios de referencia y los rangos. `app.mjs` controla la representación y la interacción.
+`model.mjs` expone `calculate(input)`, los escenarios de referencia y los rangos. `app.mjs` controla la representación y la interacción. Los módulos usan rutas relativas y se ejecutan en el navegador.
 
 ## Comprobación
 

@@ -1,0 +1,34 @@
+{% assign build_time = site.time | date: "%s" %}
+{% assign asset_version = site.github.build_revision | default: build_time %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta name="toclab-build" content="{{ asset_version }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#101b30">
+  <meta name="description" content="{{ page.description | escape }}">
+  <title>{{ page.title | escape }} | TOC LAB</title>
+  <link rel="icon" href="../../assets/favicon-48.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/favicon-192.png">
+  <link rel="stylesheet" href="../../css/styles.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="./styles.css?v={{ asset_version }}">
+  <script defer src="../../js/app.js?v={{ asset_version }}"></script>
+  {% if page.module %}
+  <script type="module" src="{{ page.module | escape }}?v={{ asset_version }}"></script>
+  {% endif %}
+</head>
+<body data-page="simulator">
+  {% include site-header.html root="../../" section="simulator" %}
+  <main class="container simulator {{ page.simulator_class }}" id="contenido" tabindex="-1">
+    <p class="breadcrumb simulator-breadcrumb">
+      <a href="../../index.html">Inicio</a><span aria-hidden="true">/</span>
+      <a href="../../laboratorio.html">Laboratorio de apps</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{{ page.title | escape }}</span>
+    </p>
+    {{ content }}
+  </main>
+  {% include site-footer.html root="../../" %}
+</body>
+</html>

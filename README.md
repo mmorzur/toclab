@@ -18,7 +18,7 @@ El logotipo y la paleta de TOC LAB se mantienen. El diseño utiliza fondo claro,
 La portada incluye un acceso destacado al blog docente facilitado por el autor:
 https://blogsaverroes.juntadeandalucia.es/tecnologocompulsivo/
 
-El blog reúne contenidos propios y queda separado del catálogo de webs de otros autores. La firma «By Miguel Ángel Morales» aparece en el pie de las cuatro páginas y enlaza al mismo blog. El antiguo botón «Entrar al laboratorio» se ha eliminado de la presentación inicial.
+El blog reúne contenidos propios y queda separado del catálogo de webs de otros autores. La firma «By Miguel Ángel Morales» aparece en el pie común y enlaza al mismo blog. El antiguo botón «Entrar al laboratorio» se ha eliminado de la presentación inicial.
 
 ## Gestionar los contenidos
 
@@ -39,7 +39,8 @@ Cada ficha lleva un `id` único, un título y los textos y enlaces adecuados a s
 | Introducciones de cada catálogo | `laboratorio.html`, `proyectos.html` o `webs.html` |
 | Descripción de una aplicación | `resumen` de su ficha en `js/data.js` |
 | Descripción de una web externa | `descripcion` de su ficha en `js/data.js` |
-| Pie de página y firma | Las cuatro páginas HTML |
+| Cabecera y navegación | `_includes/site-header.html` |
+| Pie de página y firma | `_includes/site-footer.html` |
 
 1. Abre el archivo en GitHub y pulsa el lápiz **Edit this file**.
 2. Busca la frase y modifica su contenido conservando etiquetas, identificadores y enlaces. En `js/data.js`, conserva las comillas y las comas; si necesitas comillas dentro de un texto, usa «comillas españolas».
@@ -131,7 +132,7 @@ El catálogo permite buscar por título, autor, descripción o categoría, y fil
 
 ### Actualización automática de archivos
 
-Las cuatro páginas tienen una pequeña cabecera de Jekyll y usan `site.github.build_revision` para sus referencias a `data.js`, `app.js` y `styles.css`. GitHub Pages ya ejecuta Jekyll en la publicación de este repositorio; no se añade otro servicio, dependencia o proceso manual.
+Las páginas usan `site.github.build_revision` para versionar sus referencias a los archivos CSS y JavaScript. Los simuladores están en `apps/` y usan la plantilla `_layouts/simulador.html`. GitHub Pages procesa la plantilla y los elementos comunes mediante Jekyll.
 
 Cada nueva publicación produce automáticamente una URL de recurso distinta. La misma revisión se aplica a los iconos locales desde `app.js`, incluso cuando se reemplaza una imagen manteniendo su nombre. Las URLs externas conservan sus propios parámetros. Las fichas sin imagen o con un archivo que no carga muestran un icono neutro.
 

@@ -1,35 +1,22 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f9fafc">
-  <meta name="description" content="Simula el circuito de una bomba de calor y una máquina frigorífica. Calcula el COP, el trabajo y los calores para Tecnología e Ingeniería II.">
-  <title>Bomba de calor y máquina frigorífica · TOC LAB</title>
-  <link rel="icon" href="./assets/toclab-favicon.png" type="image/png">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.mjs"></script>
-</head>
-<body>
-  <a class="skip" href="#simulador">Saltar al simulador</a>
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <div class="brand"><img class="brand-mark" src="./assets/toclab-icon.png" alt="" width="46" height="46"><span>TOC <b>LAB</b></span></div>
-      <nav class="tabs" aria-label="Secciones del simulador">
-        <div role="tablist" aria-label="Laboratorio">
-          <button type="button" id="tab-sim" role="tab" aria-selected="true" aria-controls="sim">Simulación</button>
-          <button type="button" id="tab-bank" role="tab" aria-selected="false" aria-controls="bank" tabindex="-1">Banco de pruebas</button>
-          <button type="button" id="tab-tasks" role="tab" aria-selected="false" aria-controls="tasks" tabindex="-1">Retos de aula</button>
-        </div>
-      </nav>
-      <span class="top-course">Tecnología e Ingeniería II <span class="course-separator">/</span> 2.º Bachillerato</span>
-    </div>
-  </header>
-  <main class="shell" id="simulador">
-    <div class="intro">
-      <p class="eyebrow">Sistemas mecánicos <span></span> Máquinas térmicas</p>
+---
+layout: simulador
+title: Bomba de calor y máquina frigorífica
+description: Simula el circuito de una bomba de calor y una máquina frigorífica. Calcula el COP, el trabajo y los calores para Tecnología e Ingeniería II.
+simulator_class: heat-simulator
+module: ./app.mjs
+---
+    <div class="intro" id="simulador">
+      <p class="eyebrow">Sistemas mecánicos · Máquinas térmicas</p>
+      <p class="course">Tecnología e Ingeniería II · 2.º de Bachillerato</p>
       <h1>Bomba de calor y <span class="title-accent">máquina frigorífica</span></h1>
       <p>Cambia la temperatura de un foco, observa el efecto en el COP y justifícalo con el balance de energía.</p>
+    </div>
+    <div class="simulator-toolbar">
+      <div class="simulator-tabs" role="tablist" aria-label="Secciones del simulador">
+        <button type="button" id="tab-sim" role="tab" aria-selected="true" aria-controls="sim">Simulación</button>
+        <button type="button" id="tab-bank" role="tab" aria-selected="false" aria-controls="bank" tabindex="-1">Banco de pruebas</button>
+        <button type="button" id="tab-tasks" role="tab" aria-selected="false" aria-controls="tasks" tabindex="-1">Retos de aula</button>
+      </div>
     </div>
     <a class="mobile-jump" href="#settings">Ir a controles</a>
 
@@ -385,7 +372,4 @@
       </aside>
     </div>
     <noscript><p>Activa JavaScript para calcular las magnitudes y controlar el ciclo.</p></noscript>
-    <footer><span>TOC LAB · Tecnología e Ingeniería II</span><button class="footer-link" id="sources-link" type="button">Modelo y referencias</button></footer>
-  </main>
-</body>
-</html>
+    <div class="heat-references"><button class="footer-link" id="sources-link" type="button">Modelo y referencias</button></div>

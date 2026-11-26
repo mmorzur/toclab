@@ -1,0 +1,16 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{ include.root }}index.html" aria-label="TOC LAB, inicio">
+      <img src="{{ include.root }}assets/logo-icono.png" width="46" height="46" alt="">
+      <span>TOC<span class="brand-lab">LAB<span class="brand-dot">.</span></span></span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mainNav">Menú <span aria-hidden="true">☰</span></button>
+    <nav id="mainNav" aria-label="Navegación principal">
+      <a href="{{ include.root }}index.html"{% if include.section == 'home' %} aria-current="page"{% endif %}>Inicio</a>
+      <a href="{{ include.root }}laboratorio.html"{% if include.section == 'lab' %} aria-current="page"{% elsif include.section == 'simulator' %} aria-current="location"{% endif %}>Laboratorio de apps</a>
+      <a href="{{ include.root }}proyectos.html"{% if include.section == 'projects' %} aria-current="page"{% endif %}>Proyectos del alumnado</a>
+      <a href="{{ include.root }}webs.html"{% if include.section == 'webs' %} aria-current="page"{% endif %}>Webs de interés</a>
+    </nav>
+  </div>
+</header>
