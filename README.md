@@ -134,6 +134,8 @@ El catálogo permite buscar por título, autor, descripción o categoría, y fil
 
 Las páginas usan `site.github.build_revision` para versionar sus referencias a los archivos CSS y JavaScript. Los simuladores están en `apps/` y usan la plantilla `_layouts/simulador.html`. GitHub Pages procesa la plantilla y los elementos comunes mediante Jekyll.
 
+La plantilla carga la identidad general de `css/styles.css`, los componentes comunes de `css/simuladores.css` y la hoja propia de cada simulador. Edita `css/simuladores.css` para los botones, tarjetas, campos y tipografía compartidos. Usa la hoja de la aplicación para sus diagramas, visores y ajustes de distribución.
+
 Cada nueva publicación produce automáticamente una URL de recurso distinta. La misma revisión se aplica a los iconos locales desde `app.js`, incluso cuando se reemplaza una imagen manteniendo su nombre. Las URLs externas conservan sus propios parámetros. Las fichas sin imagen o con un archivo que no carga muestran un icono neutro.
 
 La revisión sirve para actualizar la caché; `fechaAlta` sirve únicamente para ordenar las fichas. Una nueva publicación requiere que el visitante cargue o recargue la página: una pestaña ya abierta no se modifica sola. La actualización sigue dependiendo de que GitHub Pages haya terminado de publicar.

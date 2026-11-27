@@ -1,0 +1,340 @@
+/* TOC LAB · Componentes compartidos por la plantilla de simuladores. */
+.simulator {
+  --blue-hover: #194ccb;
+  --blue-tint: #eaf0ff;
+  --amber-ink: #865705;
+  --amber-tint: #fef0cd;
+  --panel: #fff;
+  --control-line: #a1afc3;
+  --error: #a13b32;
+  --radius: 9px;
+  --control-radius: 6px;
+  padding-block: 32px 52px;
+}
+
+.simulator-breadcrumb {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 24px;
+}
+
+.simulator-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.simulator-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 2.1vw, 28px);
+}
+
+.simulator-tabs [role="tab"] {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.simulator-tabs [role="tab"]:hover,
+.simulator-tabs [aria-selected="true"] { color: var(--blue-hover); }
+.simulator-tabs [aria-selected="true"] { border-bottom-color: var(--blue); }
+.simulator-toolbar #fullscreen { margin-bottom: 6px; }
+
+.simulator :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.simulator :where(.intro, .motor-intro, .motor-2t-intro) { margin-bottom: 24px; }
+
+.simulator :where(.motor-intro, .motor-2t-intro) {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.simulator :where(.kicker, .eyebrow) {
+  margin-bottom: 8px;
+  color: var(--blue-hover);
+  font: 650 .75rem/1.6 var(--mono);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.simulator h1 {
+  font-size: clamp(2rem, 4.4vw, 3.4375rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.simulator h2 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -.025em; }
+.simulator h3 { font-size: 1.0625rem; line-height: 1.35; letter-spacing: -.015em; }
+
+.simulator .title-accent {
+  background: linear-gradient(transparent 75%, #f9d68b 75% 96%, transparent 96%);
+}
+
+.simulator :where(.subtitle, .intro > p:last-child) {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.simulator .spec {
+  padding: 8px 13px;
+  border-left: 3px solid var(--amber);
+  border-radius: 4px;
+  background: var(--amber-tint);
+  color: #684b17;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+
+.simulator .spec strong {
+  display: block;
+  color: var(--amber-ink);
+  font: 750 1rem/1.45 var(--mono);
+}
+
+.simulator :where(.button, .outline, .small, .play, .primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  background: transparent;
+  font-size: .875rem;
+  font-weight: 670;
+}
+
+.simulator .button:hover { transform: none; }
+.simulator button:disabled { cursor: default; opacity: .56; }
+
+.simulator :is(.primary, .play) {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+  font-weight: 750;
+}
+
+.simulator :where(.play, .play-buttons .primary, .transport .primary) { min-inline-size: 7.375rem; }
+
+.simulator :is(.primary, .play):hover:not(:disabled) {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+}
+
+.simulator :is(.outline, .small, .secondary) {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.simulator :is(.outline, .small, .secondary):hover:not(:disabled) {
+  border-color: var(--control-line);
+  background: var(--blue-tint);
+}
+
+.simulator :is(.outline, .small, .secondary)[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue-tint);
+  color: var(--blue-hover);
+}
+
+.simulator .text-button { color: var(--muted); }
+.simulator .text-button:hover:not(:disabled) { color: var(--blue-hover); background: var(--blue-tint); }
+
+.simulator .icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.simulator :is(.play, .small) .icon { width: 16px; height: 16px; }
+.simulator .play .icon { fill: currentColor; }
+
+.simulator :is(.play-glyph, .play-icon) {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+
+.simulator :is(.playing, [data-playing="true"]) :is(.play-glyph, .play-icon) {
+  clip-path: polygon(0 0, 34% 0, 34% 100%, 0 100%, 0 0, 66% 0, 100% 0, 100% 100%, 66% 100%, 66% 0);
+}
+
+.simulator :where(.card) {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.simulator :where(.card-head, .section-heading) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.simulator :where(.card-head) { padding: 14px 16px; }
+.simulator :where(.card-head, .section-heading) p { margin-top: 3px; color: var(--muted); font-size: .875rem; }
+.simulator :where(.panel-pad, .bank-card, .challenge) { padding: 18px; }
+
+.simulator :where(.viewer, .canvas-wrap, .viewport) {
+  position: relative;
+  margin-inline: 12px;
+  border: 1px solid #344057;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.simulator .scene-toolbar {
+  position: absolute;
+  z-index: 1;
+  inset: 8px 8px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.simulator .scene-toolbar > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #465671;
+  border-radius: var(--radius);
+  background: #101b30ed;
+  pointer-events: auto;
+}
+
+.simulator .scene-toolbar button {
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: #e8efff;
+  font-size: .8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.simulator .scene-toolbar button:hover { background: #334664; }
+.simulator .scene-toolbar button[aria-pressed="true"] {
+  border-color: #9fbaff;
+  background: var(--blue-tint);
+  color: var(--ink);
+}
+
+.simulator :where(select) {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 28px 5px 9px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  appearance: none;
+  color: var(--ink);
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'%3E%3Cpath d='m4 6 3.5 3.5L11 6' fill='none' stroke='%23485973' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") right 8px center no-repeat;
+  font-size: .875rem;
+}
+
+.simulator :where(.speed, .speed-label) select { width: auto; min-height: 36px; }
+
+.simulator :where(.input-addon, .entry) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  min-width: 0;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--panel);
+}
+
+.simulator :where(.input-addon, .entry):focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.simulator :where(.input-addon, .entry) input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 5px 7px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.simulator :where(.input-addon, .entry) input:focus-visible { outline: 0; }
+.simulator :where(.input-addon, .entry) > span {
+  padding: 0 8px 0 2px;
+  color: var(--muted);
+  font-size: .8125rem;
+  white-space: nowrap;
+  flex: none;
+}
+
+.simulator :where(.input-addon, .entry):has(input:invalid, input[aria-invalid="true"]) {
+  border-color: var(--error);
+}
+
+.simulator :where(.metric) { min-width: 0; }
+.simulator :where(.metric strong, .metric output, .calculator-result output) {
+  color: var(--blue-hover);
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 750;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.simulator :where(summary) { color: var(--blue-hover); font-weight: 680; cursor: pointer; }
+
+@media (max-width: 780px) {
+  .simulator :where(.intro, .motor-intro, .motor-2t-intro) { margin-bottom: 16px; }
+  .simulator :where(.card-head) { padding: 12px; }
+}
+
+@media (max-width: 520px) {
+  .simulator :where(.viewer, .canvas-wrap, .viewport) { margin-inline: 6px; }
+  .simulator :where(.panel-pad, .bank-card, .challenge) { padding: 12px; }
+  .simulator .scene-toolbar { inset: 5px 5px auto; }
+  .simulator .scene-toolbar button { font-size: .75rem; padding-inline: 5px; }
+  .simulator :where(.entry, .input-addon) input, .simulator select { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .simulator *, .simulator *::before, .simulator *::after {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
