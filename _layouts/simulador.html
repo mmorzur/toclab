@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="../../css/styles.css?v={{ asset_version }}">
   <link rel="stylesheet" href="./styles.css?v={{ asset_version }}">
   <script defer src="../../js/app.js?v={{ asset_version }}"></script>
+  {% for script in page.scripts %}
+  <script defer src="{{ script | escape }}?v={{ asset_version }}"></script>
+  {% endfor %}
   {% if page.module %}
   <script type="module" src="{{ page.module | escape }}?v={{ asset_version }}"></script>
   {% endif %}

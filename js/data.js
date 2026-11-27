@@ -79,6 +79,18 @@ window.SITE_DATA = {
       "acceso": "publico",
       "estado": "publicada",
       "plataforma": "GitHub Pages"
+    },
+    {
+      "id": "motor-2t",
+      "titulo": "Motor de dos tiempos",
+      "resumen": "Explora en 3D un motor de gasolina de dos tiempos. Sigue la apertura de las lumbreras y el barrido en el diagrama p‑V y calcula las magnitudes del motor en el banco de pruebas.",
+      "categoria": "Tecnología e Ingeniería II",
+      "icono": "grid",
+      "url": "apps/motor-2t/index.html",
+      "fechaAlta": "2026-11-27",
+      "acceso": "publico",
+      "estado": "publicada",
+      "plataforma": "GitHub Pages"
     }
   ],
   "proyectos": [],
