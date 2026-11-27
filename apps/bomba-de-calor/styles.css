@@ -98,8 +98,8 @@
 .play-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 .heat-simulator .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 5px; padding: 7px 12px; min-height: 38px; font-size: .875rem; font-weight: 650; border: 1px solid transparent; background: transparent; }
 .heat-simulator .button:hover { transform: none; }
-.primary { background: var(--blue); border-color: var(--blue); color: white; font-weight: 760; }
-.primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
+.heat-simulator .primary { background: var(--blue); border-color: var(--blue); color: white; font-weight: 760; }
+.heat-simulator .primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
 .secondary { background: var(--white); border-color: var(--line); }
 .secondary:hover:not(:disabled) { background: var(--blue-tint); border-color: var(--control-line); }
 .secondary[aria-pressed=true] { background: var(--blue-tint); border-color: var(--blue); color: var(--blue-hover); }
