@@ -1,0 +1,163 @@
+---
+layout: simulador
+title: Cilindro de doble efecto
+description: Simulador de neumática e hidráulica con esquema 2D, corte 3D, diagrama espacio–fases y banco de pruebas.
+simulator_class: cilindro-doble-efecto-simulator
+scripts:
+  - ./simulador.js
+---
+  <div class="intro">
+    <p class="kicker">Tecnología e Ingeniería II · 2.º de Bachillerato</p>
+    <h1>Cilindro de <span class="title-accent">doble efecto</span></h1>
+    <p class="subtitle">UD 4 · Sistemas mecánicos · Neumática e hidráulica</p>
+  </div>
+  <div class="simulator-toolbar">
+    <div class="simulator-tabs" role="tablist" aria-label="Secciones del simulador">
+      <button id="tab-sim" type="button" role="tab" aria-selected="true" aria-controls="sim">Simulación</button>
+      <button id="tab-bank" type="button" role="tab" aria-selected="false" aria-controls="bank" tabindex="-1">Banco de pruebas</button>
+      <button id="tab-retos" type="button" role="tab" aria-selected="false" aria-controls="retos" tabindex="-1">Retos de aula</button>
+    </div>
+  </div>
+  <section id="sim" role="tabpanel" aria-labelledby="tab-sim">
+    <div class="workbench">
+      <section class="card" aria-labelledby="circuit-title">
+        <div class="card-head">
+          <h2 id="circuit-title">Cilindro y distribuidora</h2>
+          <button type="button" class="outline" id="explore-parts" aria-pressed="false" aria-controls="circuit view3d parts-caption">Explorar partes</button>
+        </div>
+        <div class="viewport">
+          <div class="scene-toolbar">
+            <div role="group" aria-label="Vista del cilindro">
+              <button type="button" data-view="3d" aria-pressed="true" aria-controls="view3d">En sección 3D</button>
+              <button type="button" data-view="2d" aria-pressed="false" aria-controls="circuit">Esquema 2D</button>
+            </div>
+            <div id="camera-controls" role="group" aria-label="Cámara del visor">
+              <button type="button" id="camera-reset" aria-label="Restablecer vista" title="Restablecer vista">⟳</button>
+            </div>
+          </div>
+          <canvas width="1050" height="555" id="circuit" role="img" aria-label="Esquema del cilindro y conexiones de la válvula distribuidora" hidden></canvas>
+          <canvas width="1050" height="555" id="view3d" tabindex="0" aria-label="Corte tridimensional interactivo del cilindro" aria-describedby="camera-help"></canvas>
+          <p class="camera-help" id="camera-help">Arrastra o usa las flechas para girar</p>
+        </div>
+        <div class="legend">
+          <span><i class="dot feed"></i>Alimentación</span>
+          <span><i class="dot return"></i><span id="returnLabel">Escape a la atmósfera</span></span>
+        </div>
+        <p id="parts-caption" class="note parts-caption" hidden></p>
+        <div class="controls">
+          <div class="transport">
+            <button type="button" class="primary" data-move="cycle"><span class="play-icon" aria-hidden="true"></span>Hacer un ciclo</button>
+            <button type="button" class="outline" data-move="advance">Avanzar</button>
+            <button type="button" class="outline" data-move="retreat">Retroceder</button>
+            <button type="button" class="outline" id="pause" disabled>Pausar</button>
+            <button type="button" class="outline" id="reset">Reiniciar</button>
+            <label class="speed" for="playback-speed">Reproducción
+              <select id="playback-speed" aria-describedby="playback-duration">
+                <option value="0.0625">1/16×</option>
+                <option value="0.125" selected>1/8×</option>
+                <option value="0.25">1/4×</option>
+                <option value="0.5">1/2×</option>
+                <option value="1">1×</option>
+              </select>
+            </label>
+          </div>
+          <p class="note" id="playback-duration"></p>
+          <div class="position-line"><span>Posición del vástago</span><output id="readout" aria-live="off"></output></div>
+          <progress id="travel" max="1" value="0" aria-label="Posición relativa del vástago"></progress>
+          <p class="note">El ciclo parte del vástago retraído y enlaza las dos carreras sin espera.</p>
+        </div>
+      </section>
+      <section class="card inspector" aria-labelledby="inspector-title">
+        <div class="card-head"><h2 id="inspector-title">Estado del cilindro</h2></div>
+        <div class="reading">
+          <div class="reading-top"><span class="badge" id="state" role="status">Reposo</span><p id="route"></p></div>
+          <div class="modes" role="group" aria-label="Tipo de circuito">
+            <button type="button" class="outline" data-mode="air" aria-pressed="true">Neumática</button>
+            <button type="button" class="outline" data-mode="oil" aria-pressed="false">Hidráulica</button>
+          </div>
+          <p class="note mode-note" id="modeNote"></p>
+          <dl class="status-list">
+            <div><dt>Presión en A</dt><dd id="pressureA">—</dd></div>
+            <div><dt>Presión en B</dt><dd id="pressureB">—</dd></div>
+            <div><dt>Fuerza de avance</dt><dd id="metricFa">—</dd></div>
+            <div><dt>Fuerza de retroceso</dt><dd id="metricFr">—</dd></div>
+            <div><dt>Tiempo físico del ciclo</dt><dd id="metricT">—</dd></div>
+            <div><dt>Volumen por ciclo</dt><dd id="metricV">—</dd></div>
+          </dl>
+          <div class="actions"><button type="button" class="outline" id="open-bank">Ajustar parámetros</button></div>
+        </div>
+      </section>
+    </div>
+    <section class="card phase-panel" aria-labelledby="phase-title">
+      <div class="card-head"><div><h2 id="phase-title">Diagrama espacio–fases</h2>
+      <p>La posición x pasa de 0 a L en el avance (A+) y vuelve a 0 en el retroceso (A−).</p></div></div>
+      <canvas width="1280" height="416" id="phaseGraph" role="img" aria-label="Posición del vástago frente a los pasos: 0 en el paso 0, carrera completa en el paso 1 y 0 en el paso 2"></canvas>
+      <p id="phaseTimes" class="note graph-note"></p>
+    </section>
+  </section>
+  <section id="bank" role="tabpanel" aria-labelledby="tab-bank" hidden>
+    <div class="page-title"><h2>Banco de pruebas</h2><p>Cambia la geometría y los datos de funcionamiento para calcular las magnitudes de cada carrera.</p></div>
+    <div class="lab-layout">
+      <section class="card panel-pad" aria-labelledby="params-title">
+        <h3 id="params-title">Parámetros del cilindro</h3>
+        <p class="note" id="calcIntro"></p>
+        <div class="input-grid">
+<label>Diámetro del émbolo, D <span class="input-addon"><input id="D" type="number" min="1" max="500" step="any" aria-describedby="errors"><span>mm</span></span></label>
+<label>Diámetro del vástago, d <span class="input-addon"><input id="d" type="number" min="1" max="499" step="any" aria-describedby="errors"><span>mm</span></span></label>
+<label>Carrera, L <span class="input-addon"><input id="L" type="number" min="1" max="2000" step="any" aria-describedby="errors"><span>mm</span></span></label>
+<label>Presión manométrica, p <span class="input-addon"><input id="p" type="number" min="0.1" max="300" step="any" aria-describedby="errors"><span>bar</span></span></label>
+<label>Caudal a la cámara, Q <span class="input-addon"><input id="Q" type="number" min="0.01" max="2000" step="any" aria-describedby="errors"><span>L/min</span></span></label>
+<label>Cadencia de cálculo, n <span class="input-addon"><input id="n" type="number" min="0" max="600" step="any" aria-describedby="errors"><span>ciclos/min</span></span></label>
+</div>
+<p id="errors" role="alert" hidden></p>
+<p class="note" id="flowNote"></p>
+      </section>
+      <section class="card panel-pad" aria-labelledby="results-title">
+        <h3 id="results-title">Resultados calculados</h3>
+        <p class="note" id="invalidBank" hidden>Corrige los parámetros del cilindro para recuperar los cálculos.</p>
+<div id="results">
+<div class="scroll"><table>
+<thead><tr><th scope="col">Magnitud</th><th scope="col">Avance · Cámara A</th><th scope="col">Retroceso · Cámara B</th></tr></thead>
+<tbody id="strokes"></tbody>
+</table></div>
+<h3>Balance por ciclo</h3>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Magnitud</th><th scope="col">Sustitución</th><th scope="col">Resultado</th></tr></thead>
+<tbody id="totals"></tbody>
+</table></div>
+<p id="cadenceMsg" class="note" role="status"></p>
+</div>
+
+      </section>
+    </div>
+  </section>
+  <section id="retos" role="tabpanel" aria-labelledby="tab-retos" hidden>
+    <div class="page-title"><h2>Retos de aula</h2><p>Predice qué ocurrirá, cambia una variable y contrasta el resultado.</p></div>
+    <section class="card panel-pad" aria-labelledby="experiment-title">
+<h3 id="experiment-title">Cambia solo el diámetro del vástago</h3>
+<p class="note">Ajusta el diámetro del vástago de 20 a 32 mm con un émbolo de 50 mm. Mantén el aire comprimido, 6 bar, 12 L/min, 100 mm de carrera y 10 ciclos/min.</p>
+<fieldset class="experiment">
+<legend><strong>Predicción</strong></legend>
+<p>¿Qué ocurrirá con la fuerza y la velocidad de retroceso?</p>
+<label><input name="prediction" type="radio" value="a">Menos fuerza y más velocidad</label>
+<label><input name="prediction" type="radio" value="b">Más fuerza y menos velocidad</label>
+<label><input name="prediction" type="radio" value="c">Ambas se mantienen</label>
+</fieldset>
+<div class="actions">
+<button type="button" class="outline" id="caseA">Cargar caso A · 20 mm</button>
+<button type="button" class="outline" id="caseB">Cargar caso B · 32 mm</button>
+<button type="button" class="primary" id="compare">Comprobar predicción</button>
+</div>
+<p class="note" id="experimentState" style="margin-top:7px" role="status"></p>
+<p id="feedback" role="status"></p>
+<div id="comparison" class="scroll" hidden></div>
+</section>
+</section>
+
+  <details class="limits">
+<summary>Hipótesis del modelo</summary>
+<p>Presión y caudal constantes durante cada movimiento, escape o depósito a 0 bar manométricos y cilindro sin rozamiento, fugas, carga ni volúmenes muertos. El dibujo y las partículas son esquemáticos. Las partículas señalan el sentido de circulación en los tramos activos.</p>
+<p>En neumática, Q es el caudal volumétrico ya comprimido en la cámara. La estimación de aire libre usa 1 bar absoluto de referencia y la misma temperatura. La velocidad se calcula como idealización cuasiestacionaria, sin simular el llenado transitorio ni la compresibilidad dinámica. En hidráulica, el aceite vuelve al depósito.</p>
+</details>
+
+  <noscript><p>Activa JavaScript para utilizar el simulador.</p></noscript>

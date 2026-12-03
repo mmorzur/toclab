@@ -91,6 +91,18 @@ window.SITE_DATA = {
       "acceso": "publico",
       "estado": "publicada",
       "plataforma": "GitHub Pages"
+    },
+    {
+      "id": "cilindro-doble-efecto",
+      "titulo": "Cilindro de doble efecto",
+      "resumen": "Explora en 2D y 3D el avance y el retroceso de un cilindro neumático o hidráulico. Sigue el fluido y el diagrama espacio–fases, y calcula fuerzas, velocidades y caudales en el banco de pruebas.",
+      "categoria": "Tecnología e Ingeniería II",
+      "icono": "grid",
+      "url": "apps/cilindro-doble-efecto/index.html",
+      "fechaAlta": "2026-12-03",
+      "acceso": "publico",
+      "estado": "publicada",
+      "plataforma": "GitHub Pages"
     }
   ],
   "proyectos": [],
