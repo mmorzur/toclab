@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 180 484 525">
+  <title>IES Los Colegiales</title>
+  <defs>
+    <clipPath id="fachada">
+      <polygon points="98,690 98,472 214,344 296,426 392,402 392,472 498,472 498,690" />
+    </clipPath>
+  </defs>
+  <g id="capa_base_verde">
+    <path
+      d="M 142,254 L 306,184 Q 318,179 330,184 L 512,260 Q 534,270 534,292 Q 534,312 514,320 L 484,332 L 494,455 L 50,455 L 50,446 L 160,326 L 142,316 Q 124,304 124,284 Q 124,264 142,254 Z"
+      fill="#0e4914"
+    />
+    <path
+      d="M 50,450 L 490,450 L 504,450 L 504,705 L 50,705 Z"
+      fill="#0e4914"
+    />
+  </g>
+  <g id="capa_blanca_estructura">
+    <path
+      d="M 66,705 L 66,466 L 212,310 L 300,400 L 418,370 L 418,466 L 504,466 L 504,705 Z"
+      fill="#ffffff"
+    />
+    <polygon
+      points="82,694 82,472 214,328 296,412 406,385 406,472 504,472 504,694"
+      fill="#0e4914"
+    />
+    <g fill="#ffffff" clip-path="url(#fachada)">
+      <rect x="98" y="632" width="42" height="58" />
+      <rect x="148" y="632" width="42" height="58" />
+      <rect x="198" y="632" width="42" height="58" />
+      <rect x="248" y="632" width="42" height="58" />
+      <rect x="298" y="632" width="42" height="58" />
+      <rect x="348" y="632" width="42" height="58" />
+      <rect x="398" y="632" width="42" height="58" />
+      <rect x="448" y="632" width="42" height="58" />
+      <rect x="98" y="566" width="42" height="58" />
+      <rect x="148" y="566" width="42" height="58" />
+      <rect x="198" y="566" width="42" height="58" />
+      <rect x="248" y="566" width="42" height="58" />
+      <rect x="298" y="566" width="42" height="58" />
+      <rect x="348" y="566" width="42" height="58" />
+      <rect x="398" y="566" width="42" height="58" />
+      <rect x="448" y="566" width="42" height="58" />
+      <rect x="98" y="500" width="42" height="58" />
+      <rect x="148" y="500" width="42" height="58" />
+      <rect x="198" y="500" width="42" height="58" />
+      <rect x="248" y="500" width="42" height="58" />
+      <rect x="298" y="500" width="42" height="58" />
+      <rect x="348" y="500" width="42" height="58" />
+      <rect x="398" y="500" width="42" height="58" />
+      <rect x="448" y="500" width="42" height="58" />
+      <rect x="98" y="434" width="42" height="58" />
+      <rect x="148" y="434" width="42" height="58" />
+      <rect x="198" y="434" width="42" height="58" />
+      <rect x="248" y="434" width="42" height="58" />
+      <rect x="298" y="434" width="42" height="58" />
+      <rect x="348" y="434" width="42" height="58" />
+      <rect x="98" y="368" width="42" height="58" />
+      <rect x="148" y="368" width="42" height="58" />
+      <rect x="198" y="368" width="42" height="58" />
+      <rect x="248" y="368" width="42" height="58" />
+      <rect x="98" y="302" width="42" height="58" />
+      <rect x="148" y="302" width="42" height="58" />
+      <rect x="198" y="302" width="42" height="58" />
+      <rect x="248" y="302" width="42" height="58" />
+    </g>
+  </g>
+  <g id="capa_birrete">
+    <polygon points="212,312 292,418 424,386 424,326 330,362" fill="#ffffff" />
+    <polygon points="228,318 296,408 414,378 414,334 330,368" fill="#0e4914" />
+    <polygon points="154,278 316,202 510,284 330,362" fill="#ffffff" />
+    <polygon points="172,278 316,213 492,284 330,350" fill="#0e4914" />
+    <circle cx="320" cy="278" r="13" fill="#ffffff" />
+    <path
+      d="M 320,278 L 448,322 L 448,365"
+      stroke="#ffffff"
+      stroke-width="11"
+      fill="none"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 448,350 C 463,350 470,362 465,374 L 483,454 C 486,466 473,474 448,474 C 423,474 410,466 413,454 L 431,374 C 426,362 433,350 448,350 Z"
+      fill="#ffffff"
+    />
+    <circle cx="448" cy="366" r="12" fill="#0e4914" />
+    <path
+      d="M 441,376 L 455,376 L 472,454 Q 448,463 424,454 Z"
+      fill="#0e4914"
+    />
+    <line x1="442" y1="392" x2="437" y2="452" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="454" y1="392" x2="459" y2="452" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>

@@ -103,6 +103,18 @@ window.SITE_DATA = {
       "acceso": "publico",
       "estado": "publicada",
       "plataforma": "GitHub Pages"
+    },
+    {
+      "id": "llaveros",
+      "titulo": "Generador de llaveros SVG",
+      "resumen": "Crea llaveros con el emblema del IES Los Colegiales a partir de una lista de nombres y departamentos. Ajusta el tamaño y el color y descarga los diseños por separado, en un ZIP o en una sola plancha SVG.",
+      "categoria": "Fabricación digital",
+      "icono": "grid",
+      "url": "apps/llaveros/index.html",
+      "fechaAlta": "2026-12-14",
+      "acceso": "publico",
+      "estado": "publicada",
+      "plataforma": "GitHub Pages"
     }
   ],
   "proyectos": [],

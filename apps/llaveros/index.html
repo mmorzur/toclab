@@ -1,0 +1,109 @@
+---
+layout: simulador
+title: Generador de llaveros SVG
+description: Crea llaveros personalizados con el emblema del IES Los Colegiales y descarga cada SVG, el lote en ZIP o una plancha única.
+simulator_class: llaveros
+scripts:
+  - https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
+  - ./generador.js
+---
+<div class="intro">
+  <div>
+    <p class="kicker">Fabricación digital</p>
+    <h1>Generador de <span class="title-accent">llaveros SVG</span></h1>
+    <p class="subtitle">Personaliza los llaveros a partir de una lista de nombres y departamentos.</p>
+  </div>
+  <div class="school"><img src="./colegiales.svg" width="56" height="65" alt="">IES Los <br>Colegiales</div>
+</div>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
+  <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></symbol>
+</svg>
+
+<div class="workspace">
+  <div class="stack">
+    <section class="card panel-pad">
+      <div class="section-heading">
+        <h2>Nombres y departamentos</h2>
+        <span id="itemCountPill" role="status">0 llaveros</span>
+      </div>
+      <div class="modes">
+        <button id="tabBulkBtn" onclick="switchInputTab('bulk')" aria-controls="bulkInputView">Texto o Excel</button>
+        <button id="tabTableBtn" onclick="switchInputTab('table')" aria-controls="tableInputView">Edición individual</button>
+      </div>
+      <div id="bulkInputView">
+        <label for="bulkTextarea">Pega dos columnas de Excel o escribe una línea por llavero.</label>
+        <textarea id="bulkTextarea" rows="6" oninput="handleBulkTextChange()" placeholder="Miguel Ángel; Tecnología&#10;Estela; Tecnología&#10;Carlos; Física y Química&#10;Laura; Matemáticas" aria-describedby="separators"></textarea>
+        <p class="hint" id="separators">Separa los campos con punto y coma, coma, tabulador, barra vertical o un guion entre espacios.</p>
+        <div class="actions">
+          <button class="link" onclick="loadSampleData()">Cargar ejemplo</button>
+          <button class="link clear" onclick="clearAllData()">Limpiar</button>
+        </div>
+      </div>
+      <div id="tableInputView" class="hidden">
+        <div id="individualRowsContainer"></div>
+        <button class="outline" onclick="addNewRow()">＋ Añadir llavero</button>
+      </div>
+    </section>
+
+    <section class="card panel-pad settings">
+      <h2>Diseño del llavero</h2>
+      <label for="schoolNameInput">Texto inferior del centro</label>
+      <input id="schoolNameInput" type="text" value="IES LOS COLEGIALES" oninput="updateSettings()">
+      <div class="parameters">
+        <div>
+          <label for="brandColorPicker">Color institucional</label>
+          <div class="actions">
+            <input id="brandColorPicker" type="color" value="#0e4914" oninput="syncColorInputs('picker')">
+            <input id="brandColorHex" type="text" aria-label="Color hexadecimal" value="#0e4914" oninput="syncColorInputs('hex')">
+          </div>
+        </div>
+        <div>
+          <label for="physicalWidthInput">Ancho del SVG</label>
+          <div class="entry">
+            <input id="physicalWidthInput" type="number" min="20" max="300" value="65" oninput="updateSettings()" aria-label="Ancho del SVG en milímetros">
+            <span>mm</span>
+          </div>
+        </div>
+      </div>
+      <label><input id="includeRingCheckbox" type="checkbox" checked onchange="updateSettings()">Incluir anilla superior</label>
+      <label><input id="autoWrapCheckbox" type="checkbox" checked onchange="updateSettings()">Dividir nombres compuestos en dos líneas</label>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card preview">
+      <div class="card-head">
+        <div>
+          <p class="kicker">Vista previa</p>
+          <h2 id="previewTitle"></h2>
+        </div>
+        <span id="dimensionsReadout">65.0 × 58.5 mm</span>
+      </div>
+      <div class="paper"><div id="mainPreviewContainer"></div></div>
+      <div class="actions">
+        <button class="outline" onclick="copySelectedSvgCode()"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copiar SVG</button>
+        <button class="primary" onclick="downloadSelectedSvg()"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Descargar SVG</button>
+      </div>
+    </section>
+
+    <section class="card panel-pad batch">
+      <div class="section-heading">
+        <h2>Lote de llaveros</h2>
+        <div class="actions">
+          <button id="btnDownloadSheet" class="outline" onclick="downloadCombinedSheet()" title="Descargar todos los llaveros en una plancha SVG">
+            <svg class="icon" aria-hidden="true"><use href="#sheet"/></svg>Plancha SVG
+          </button>
+          <button id="btnDownloadZip" class="primary" onclick="downloadAllZip()">
+            <svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>Descargar ZIP (<span id="zipCountBadge">0</span>)</span>
+          </button>
+        </div>
+      </div>
+      <p class="hint">Selecciona un llavero para verlo en grande o descárgalo con la flecha.</p>
+      <div id="galleryGrid"></div>
+    </section>
+  </div>
+</div>
+<div id="toastBanner" class="opacity-0" role="status"><span id="toastMessage"></span></div>
