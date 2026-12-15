@@ -850,10 +850,12 @@ function createEngineView(canvas) {
     for (const [top,bottom,band] of bands) {
       paint(pistonBand,[x,crown-(top+bottom)/2,0],[.654,bottom-top,.654],band,{finish:.75});
     }
-    const pinCoverY=pinY-.035;
+    // Las caras visibles del bulón son coaxiales con su eje X, paralelo al cigüeñal.
     const pinCoverRadius=Math.min(.116,model.pistonHeight-crownOffset3D-.05);
-    across(disc,[x,pinCoverY,.634],[x,pinCoverY,.666],pinCoverRadius,pinCoverRadius,color("piston","#b58956"));
-    across(disc,[x,pinCoverY,.665],[x,pinCoverY,.674],pinCoverRadius*.535,pinCoverRadius*.535,metal.dark);
+    for (const side of [-1,1]) {
+      shaft(x+side*.634,x+side*.666,pinY,0,pinCoverRadius,color("piston","#b58956"));
+      shaft(x+side*.665,x+side*.674,pinY,0,pinCoverRadius*.535,metal.dark);
+    }
 
     drawHead(x,color("head",metal.cast),color("head",rim));
     drawValve(x-.366,2.389,.113,phase.intake,phases[0].color,color("valves",metal.polished),false);
