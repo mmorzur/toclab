@@ -213,7 +213,8 @@ input[type=range] { width: 100%; margin: .55rem 0 .07rem; accent-color: var(--bl
 }
 .sim-toolbar .playback { padding: 0; }
 .view-selector { display: flex; flex-wrap: wrap; gap: 7px; }
-.split-viewer .viewer-header { padding-block: 6px; }
+.split-viewer .viewer-header { padding-block: 6px; flex-wrap: wrap; }
+#split-cop { color: #fff; font: 700 1rem var(--mono); }
 .split-reset {
   color: #e8efff;
   background: #182840;
@@ -271,7 +272,7 @@ input[type=range] { width: 100%; margin: .55rem 0 .07rem; accent-color: var(--bl
   color: var(--flow-tone);
   font: 700 .81rem/1.1 var(--mono);
 }
-.split-flow output { color: var(--flow-tone); font-weight: 700; text-align: end; }
+.split-flow output { color: var(--flow-tone); font: 700 .92rem var(--mono); text-align: end; }
 .split-flow strong, .split-flow small { display: block; }
 .split-flow small { margin-top: 2px; color: #becce0; font-size: .73rem; }
 .work-flow { grid-column: 1 / -1; border-top: 1px solid #35435c; }

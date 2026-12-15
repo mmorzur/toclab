@@ -178,6 +178,7 @@ function renderSplitReadings() {
   const heating = input.mode === 'heat';
   const valid = output.cop !== undefined;
   write('split-mode', heating ? 'Calefacción' : 'Refrigeración');
+  write('split-cop', 'COP ' + (valid ? fine(output.cop) : '—'));
   write('pv-mode', heating
     ? 'Calefacción · El evaporador toma calor del exterior y el condensador lo cede al interior.'
     : 'Refrigeración · El evaporador toma calor del interior y el condensador lo cede al exterior.');
@@ -193,7 +194,11 @@ function renderSplitReadings() {
 function refreshSimulationDraw() {
   if (currentTab !== 'sim') return;
   if (simulationView === 'split') {
-    splitView?.update({ heating: input.mode === 'heat', valid: output.cop !== undefined, phase });
+    splitView?.update({
+      heating: input.mode === 'heat', valid: output.cop !== undefined, phase,
+      indoor: degrees(input.indoor), outdoor: degrees(input.outdoor),
+      showParts: element('split-details').open,
+    });
   } else {
     moveSimulationTracer();
   }
@@ -268,7 +273,7 @@ function pause() {
 
 function tick(time) {
   if (!playing) return;
-  const deltaMs = previousTime === null ? 0 : time - previousTime;
+  const deltaMs = previousTime === null ? 0 : (time - previousTime) * Number(element('speed').value);
   phaseProgress += deltaMs / 2300;
   previousTime = time;
   if (phaseProgress >= 1) {
@@ -278,8 +283,9 @@ function tick(time) {
     renderPhase();
   }
   if (!reducedMotion.matches) {
-    if (simulationView === 'split') splitView?.advance(deltaMs);
-    else moveSimulationTracer();
+    // El reloj del equipo sigue la secuencia incluso cuando se consulta la gráfica.
+    splitView?.advance(deltaMs, simulationView === 'split');
+    if (simulationView !== 'split') moveSimulationTracer();
   }
   frame = requestAnimationFrame(tick);
 }
@@ -407,6 +413,7 @@ element('cycle-reset').addEventListener('click', () => {
 for (const button of viewButtons) {
   button.addEventListener('click', () => selectSimulationView(button.dataset.simView));
 }
+element('split-details').addEventListener('toggle', refreshSimulationDraw);
 element('split-camera-reset').addEventListener('click', () => splitView?.reset());
 for (const button of phaseButtons) button.addEventListener('click', () => setPhase(Number(button.dataset.phaseButton)));
 for (const button of presetButtons) button.addEventListener('click', () => loadPreset(button.dataset.preset));
@@ -435,6 +442,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && playing) pause();
 });
 
+reducedMotion.addEventListener('change', refreshSimulationDraw);
 reflectInputs();
 render();
 selectTab('sim');

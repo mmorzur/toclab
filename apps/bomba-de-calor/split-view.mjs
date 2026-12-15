@@ -63,10 +63,13 @@ function housing(center, size, bevel, fills) {
     const fill = index === 4 ? fills.top : index === 0 ? fills.base : fills.side;
     return { points: [back[index], back[next], front[next], front[index]], fill };
   });
-  return [{ points: back, fill: fills.side }, ...sides, { points: front, fill: fills.front }];
+  return [{ points: back, fill: fills.side }, ...sides, { points: front, fill: fills.front, gloss: width > 1 }];
 }
 
 const cabinets = [
+  ...[2.12, 4.26].flatMap(x => housing([x, -1.39, .1], [.38, .11, 1.4], .03, {
+    top: '#98abc0', front: '#586e87', side: '#415064', base: '#283951',
+  })),
   ...housing([-3.04, 1.29, 0], [3.45, 1.02, 0.88], 0.12, {
     top: '#f4f7fc', front: '#e6ebf4', side: '#9baac0', base: '#8999b1',
   }),
@@ -93,6 +96,12 @@ const inletAir = [
   [[-2.06, 2.54, -0.7], [-2.06, 2.31, -0.49], [-2.06, 2.06, -0.22], [-2.06, 1.82, -0.08]],
   [[4.76, 1.23, -0.97], [4.66, 1.05, -0.8], [4.54, 0.88, -0.56], [4.27, 0.78, -0.41]],
 ];
+
+// Las curvas son fijas. Solo cambian la proyección y las partículas.
+const streams = [inletAir, Array.from({length: 5}, (_, i) => indoorAir(i)),
+  Array.from({length: 6}, (_, i) => outdoorAir(i))].map(group => group.map(path => ({
+    path, positions: Array.from({length: 21}, (_, i) => bend(path, i / 20)),
+  })));
 
 export function createSplitView(canvas) {
   const ctx = canvas.getContext('2d');
@@ -187,7 +196,8 @@ export function createSplitView(canvas) {
     wash.addColorStop(0, '#14223b');
     wash.addColorStop(1, '#101b30');
     ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, width, height);
+    // Evita acumular píxeles semitransparentes en el borde de un visor fraccional.
+    ctx.fillRect(0, 0, Math.ceil(width), Math.ceil(height));
     for (let x = -6; x <= 6; x++) line([[x, -1.43, -2.8], [x, -1.43, 3.8]], '#344967', 0.75, 0.42);
     for (let z = -2.8; z <= 3.9; z += 0.65) line([[-6, -1.43, z], [6, -1.43, z]], '#344967', 0.75, 0.42);
     for (let x = -5.1; x <= -0.88; x += 0.55) line([[x, -1.4, -0.55], [x, 2.2, -0.55]], '#344967', 0.7, 0.37);
@@ -195,8 +205,9 @@ export function createSplitView(canvas) {
     face([[-4.74, -1.424, -0.25], [-1.3, -1.424, -0.25], [-0.98, -1.424, 0.7], [-4.89, -1.424, 0.7]], '#101a2e90');
     face([[1.74, -1.424, -0.54], [4.58, -1.424, -0.54], [4.98, -1.424, 1.06], [1.55, -1.424, 1.06]], '#0b1327aa');
     for (const tube of tubes) {
-      line(tube, '#415775', 5);
-      line(tube, '#94a7c0', 1.45);
+      line(tube, '#723f30', 5);
+      line(tube, '#cd8055', 3.5);
+      line(tube, '#ffdcaf', 1);
     }
   }
 
@@ -228,7 +239,11 @@ export function createSplitView(canvas) {
         fanCenter[1] + x * Math.sin(angle) + y * Math.cos(angle), 0.758,
       ]), '#7488a4', '#435873');
     }
-    for (const radius of [0.32, 0.48, 0.62]) {
+    for (let i = 0; i < 4; i++) {
+      const x = .7 * Math.cos(i * Math.PI / 4), y = .7 * Math.sin(i * Math.PI / 4);
+      line([[fanCenter[0]-x, fanCenter[1]-y, .77], [fanCenter[0]+x, fanCenter[1]+y, .77]], '#bbcde0', 1, .6);
+    }
+    for (const radius of [.21, .31, .41, .5, .59, .68]) {
       const ring = ellipse([fanCenter[0], fanCenter[1], 0.772], radius, radius);
       line([...ring, ring[0]], '#adc0d5', 0.65, 0.5);
     }
@@ -237,8 +252,15 @@ export function createSplitView(canvas) {
   }
 
   function drawUnits() {
-    cabinets.map(({ points, fill }) => {
+    cabinets.map(({ points, fill, gloss }) => {
       const screen = points.map(project);
+      if (gloss) {
+        const paint = ctx.createLinearGradient(...screen[5].slice(0, 2), ...screen[1].slice(0, 2));
+        paint.addColorStop(0, '#fff');
+        paint.addColorStop(.42, fill);
+        paint.addColorStop(1, '#879db6');
+        fill = paint;
+      }
       return { screen, fill, depth: screen.reduce((sum, point) => sum + point[2], 0) / screen.length };
     }).sort((a, b) => a.depth - b.depth).forEach(({ screen, fill }) => polygon(screen, fill, '#7c8ba1'));
 
@@ -254,7 +276,7 @@ export function createSplitView(canvas) {
     }
     coil(-4.35, 1.16, -1.78, 1.54, 0.454, indoorTone, indoorActive);
     line([[-4.59, 1.66, 0.445], [-1.51, 1.66, 0.445]], '#a6b5ca', 0.9);
-    line([[-1.78, 1.11, 0.453], [-1.6, 1.11, 0.453]], '#347eb2', 2);
+    line([[-1.78, 1.11, 0.453], [-1.6, 1.11, 0.453]], state.valid ? '#158268' : '#82342f', 2);
 
     face(panel(3.59, -1.24, 4.51, 0.665, 0.734), '#293a53', '#7188a6');
     coil(3.68, 0.03, 4.43, 0.57, 0.757, outdoorTone, outdoorActive);
@@ -264,14 +286,13 @@ export function createSplitView(canvas) {
     const compTone = state.valid && state.phase === 0 ? colors.work : '#9aaec9';
     face(panel(3.88, -0.91, 4.31, -0.48, 0.789), '#526c91', compTone);
     face(ellipse([4.095, -0.49, 0.793], 0.215, 0.095), '#a2b5cf', compTone);
-    line([[4.1, -0.44, 0.8], [4.1, -0.29, 0.8], [3.79, -0.18, 0.8]], '#afbdd0', 1.7);
-    line([[3.94, -0.89, 0.8], [3.82, -1.10, 0.8], [4.0, -1.11, 0.8]], '#afbdd0', 1.5);
+    line([[4.1, -0.44, 0.8], [4.1, -0.29, 0.8], [3.79, -0.18, 0.8]], '#eda875', 1.7);
+    line([[3.94, -0.89, 0.8], [3.82, -1.10, 0.8], [4.0, -1.11, 0.8]], '#eda875', 1.5);
     face([[4.0, -1.03, 0.85], [4.34, -1.19, 0.85], [4.34, -1.03, 0.85], [4.0, -1.19, 0.85]],
       '#15243b', state.valid && state.phase === 2 ? '#f9d68b' : '#b2c3d9');
   }
 
-  function airflow(path, tone, index, intake = false) {
-    const positions = Array.from({ length: 21 }, (_, i) => bend(path, i / 20));
+  function airflow({path, positions}, tone, index, intake = false) {
     const on = state.valid;
     line(positions, tone, intake ? 1 : 1.25, on ? (intake ? 0.44 : 0.5) : 0.16, intake);
     arrow(positions[18], positions[20], tone, on ? 0.83 : 0.3);
@@ -310,13 +331,14 @@ export function createSplitView(canvas) {
     const compact = viewport.width < 580;
     const indoorTone = state.heating ? colors.hot : colors.cold;
     const outdoorTone = state.heating ? colors.cold : colors.hot;
-    badge(compact ? 'INTERIOR' : 'UNIDAD INTERIOR', [-3.03, 2.51, -0.43], '#c3d2e7', 0, -8);
-    badge(compact ? 'EXTERIOR' : 'UNIDAD EXTERIOR', [3.16, 1.20, 0.05], '#c3d2e7', 0, -9);
+    badge((compact ? 'INT. ' : 'INTERIOR  ') + state.indoor, [-3.03, 2.51, -0.43], indoorTone, 0, -8);
+    badge((compact ? 'EXT. ' : 'EXTERIOR  ') + state.outdoor, [3.16, 1.20, 0.05], outdoorTone, 0, -9);
     badge(state.heating ? '−Q' : '+Q', mix(...heatGuides[0], 0.5), indoorTone, 0, compact ? 15 : 17);
     badge(state.heating ? '+Q' : '−Q', mix(...heatGuides[1], 0.5), outdoorTone, 0, compact ? 12 : 16);
     badge(compact ? '−W' : 'RED ELÉCTRICA  −W', electricity[0], colors.work, compact ? 0 : -9, 12);
     badge('+W', compressor, colors.work, compact ? -17 : -29, compact ? 16 : 19);
 
+    if (!state.showParts) return;
     const labels = compact ? ['1', '2', '3', '4', '5'] : [
       '1  Batería interior', '2  Batería exterior', '3  Compresor', '4  Válvula', '5  Tuberías',
     ];
@@ -333,11 +355,11 @@ export function createSplitView(canvas) {
     if (!setViewport()) return;
     background();
     drawUnits();
-    inletAir.forEach((path, index) => airflow(path, colors.neutral, index, true));
     const indoorTone = state.heating ? colors.hot : colors.cold;
     const outdoorTone = state.heating ? colors.cold : colors.hot;
-    for (let index = 0; index < 5; index++) airflow(indoorAir(index), indoorTone, index);
-    for (let index = 0; index < 6; index++) airflow(outdoorAir(index), outdoorTone, index);
+    streams[0].forEach((stream, i) => airflow(stream, colors.neutral, i, true));
+    streams[1].forEach((stream, i) => airflow(stream, indoorTone, i));
+    streams[2].forEach((stream, i) => airflow(stream, outdoorTone, i));
     for (const [index, hot] of [[0, state.heating], [1, !state.heating]]) {
       const [air, unit] = heatGuides[index];
       const [from, to] = hot ? [unit, air] : [air, unit];
@@ -396,7 +418,10 @@ export function createSplitView(canvas) {
     draw,
     reset,
     update(next) { state = next; draw(); },
-    advance(deltaMs) { elapsed += deltaMs / 1000; draw(); },
+    advance(deltaMs, visible) {
+      elapsed += deltaMs / 1000;
+      if (visible) draw();
+    },
     restart() { elapsed = 0; },
   };
 }

@@ -113,13 +113,14 @@
     put("phase-angle",phase.range);
     put("phase-description",phase.text);
     put("movement",sample.movement);
+    byId("ignition").classList.toggle("open",sample.spark);
     put("ignition",sample.angle===0 ? "Chispa en el PMS" : sample.spark ? "Instante posterior" : sample.angle===360 ? "Antes de la chispa" : "Sin chispa");
     pressState("exhaust-status",sample.exhaust,"Abierta","Cerrada");
     pressState("transfer-status",sample.transfer,"Abierta","Cerrada");
     pressState("intake-status",sample.intake,"Abierta","Cerrada");
+    put("position-mm",fmt(g.stroke*sample.fraction)+" mm");
     put("volume",fmt(sample.volume)+" cm³");
     put("pressure",fmt(sample.pressure)+" bar");
-    byId("geometry-summary").innerHTML="<strong>"+fmt(g.swept)+" cm³ · D × L = "+fmt(g.bore,1)+" × "+fmt(g.stroke,1)+" mm</strong><span>Compresión geométrica "+fmt(g.ratio,1)+":1 · efectiva "+fmt(g.effective)+":1</span>";
     phaseButtons.forEach((button,index)=>pressed(button,index===sample.phase));
     processButtons.forEach((button,index)=>{
       const process=model.processes[index];
@@ -285,6 +286,7 @@
     if(byId("sim").hidden) return;
     const sample=model.cycle(state.angle,state.geometry);
     seekAngle.value=state.angle;
+    seekAngle.setAttribute("aria-valuetext",state.angle+"°, "+model.phases[sample.phase].name);
     put("angle-value",state.angle+"°");
     byId("timing-rows").style.setProperty("--angle",state.angle/3.6);
     updateInspector(sample);
@@ -464,6 +466,7 @@
     if(geometry) {
       const g=model.geometry(geometry);
       state.geometry=g;
+      byId("geometry-summary").innerHTML="<strong>"+fmt(g.swept)+" cm³ · D × L = "+fmt(g.bore,1)+" × "+fmt(g.stroke,1)+" mm</strong><span>Compresión geométrica "+fmt(g.ratio,1)+":1 · efectiva "+fmt(g.effective)+":1</span>";
       graphCurves=buildCurves(g);
       geometryOutput+='<dl>'+
         metric("Cilindrada total (1 cilindro)",g.swept,"Vₛ = π/4 × ("+fmt(g.bore/10,2)+")² × "+fmt(g.stroke/10,2),"cm³")+

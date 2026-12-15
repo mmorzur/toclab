@@ -28,11 +28,6 @@
 .angle-line{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:9px}
 .angle-line label{font-size:14px;color:var(--muted)}
 .angle-line output{color:var(--blue);font-variant-numeric:tabular-nums;font-weight:760;font-size:19px}
-.slider{--range:linear-gradient(90deg,#1a68a8,#6852a3,#c0770c,#68788c);appearance:none;display:block;width:100%;height:20px;margin:0;cursor:ew-resize;background:transparent}
-.slider::-webkit-slider-runnable-track{height:7px;border-radius:5px;background:var(--range)}
-.slider::-moz-range-track{height:7px;border-radius:5px;background:var(--range)}
-.slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-4.5px;border:2px solid var(--panel);border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.slider::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--panel);border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .ticks{margin:0 2px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .inspector{display:flex;flex-direction:column}
 .inspector .card-head{border-bottom:1px solid var(--line)}
@@ -110,7 +105,6 @@
 .carnot-side .badge{font-size:14px}
 #carnot-description{margin:9px 0 12px;color:var(--muted);font-size:14px}
 .carnot-controls{padding:12px 16px 14px;border-top:1px solid var(--line)}
-.carnot-controls .slider{--range:#a7bafa}
 .carnot-phases{margin-top:16px}
 .carnot-phases .processes-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 .carnot-phases .footnote{margin-top:5px}
@@ -130,5 +124,5 @@
 .motor-notes p{margin-top:3px}
 @media(max-width:1000px){.workbench{grid-template-columns:minmax(0,1.8fr) minmax(272px,1fr);gap:12px}.reading{padding:12px}.phase-nav{padding:11px 12px}.spec{display:none}}
 @media(max-width:780px){.workbench,.graph-layout,.lab-layout,.challenge-layout{grid-template-columns:1fr}.reading-top{justify-content:flex-start}.reading{padding:12px 15px}.phase-nav{padding:12px 15px}.phase-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#phase-description{min-height:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.cyl-phase{font-size:11px}}
-@media(max-width:490px){.cylinders{padding:8px 6px;gap:4px}.cylinder{font-size:12px}.speed-label{margin-left:0}.phase-grid{grid-template-columns:1fr 1fr}.cycle-strip{grid-template-columns:1fr}.cycle-strip strong{font-size:14px}.footnote{font-size:13px}.phase-nav h3{font-size:15px}}
+@media(max-width:580px){.cyl-phase{font-size:11px}.phase-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:490px){.cylinders{padding:8px 6px;gap:4px}.cylinder{font-size:12px}.speed-label{margin-left:0}.cycle-strip{grid-template-columns:1fr}.cycle-strip strong{font-size:14px}.footnote{font-size:13px}.phase-nav h3{font-size:15px}}

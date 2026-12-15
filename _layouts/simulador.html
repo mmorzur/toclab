@@ -15,6 +15,10 @@
   <link rel="stylesheet" href="../../css/styles.css?v={{ asset_version }}">
   <link rel="stylesheet" href="../../css/simuladores.css?v={{ asset_version }}">
   <link rel="stylesheet" href="./styles.css?v={{ asset_version }}">
+  {% if page.aula %}
+  <link rel="stylesheet" href="../../css/aula.css?v={{ asset_version }}">
+  <script defer src="../../js/aula.js?v={{ asset_version }}"></script>
+  {% endif %}
   <script defer src="../../js/app.js?v={{ asset_version }}"></script>
   {% for script in page.scripts %}
   <script defer src="{{ script | escape }}?v={{ asset_version }}"></script>

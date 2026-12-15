@@ -1,0 +1,197 @@
+/* Extensión opcional de los simuladores. Se carga después de la hoja de cada aplicación. */
+.simulator .display-actions {
+  display: flex;
+  gap: 8px;
+  padding-block: 5px;
+}
+.simulator .display-actions #fullscreen { margin: 0; }
+.simulator .simulator-tabs [role="tab"] { font-size: .95rem; }
+.simulator .card { box-shadow: 0 3px 10px #101b3008; }
+.simulator :is(.controls, .carnot-controls) { background: var(--paper); }
+.simulator .speed-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.simulator :is(.speed, .speed-label) select {
+  font-weight: 700;
+  color: var(--blue-hover);
+  min-height: 40px;
+}
+.simulator :is(.angle-line, .position-line) output {
+  font-size: 1.06rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-hover);
+}
+.simulator .status-list dd { font-variant-numeric: tabular-nums; }
+.simulator :is(.entry, .input-addon) > span {
+  padding: 5px 8px;
+  border-left: 1px solid var(--line);
+  font-size: .875rem;
+  font-weight: 650;
+  color: #374866;
+}
+.simulator :is(.entry, .input-addon) input { font-size: 1rem; font-weight: 600; }
+.simulator .metric :is(dt, small, p, .metric-unit) { font-size: .9rem; overflow-wrap: anywhere; }
+.simulator .field { min-width: 0; }
+.simulator .input-grid { align-items: end; }
+/* Una marca cada 30° o en cada cambio de fase de Carnot. */
+.simulator .slider {
+  --divisions: 12;
+  --range: #96acd0;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  cursor: ew-resize;
+  background: repeating-linear-gradient(90deg, #8294ac 0 1px, transparent 1px calc(100% / var(--divisions)))
+    center bottom / calc(100% - 16px) 5px no-repeat;
+}
+.slider::-webkit-slider-runnable-track{height:7px;border-radius:5px;background:var(--range)}
+.slider::-moz-range-track{height:7px;border-radius:5px;background:var(--range)}
+.slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-4.5px;border:2px solid var(--panel);border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.slider::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--panel);border-radius:50%;background:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.motor-simulator #angle { --divisions: 24; --range: linear-gradient(90deg,#1a68a8,#6852a3,#c0770c,#68788c); }
+.simulator .instruments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  margin: 12px 0 8px;
+  padding: 9px 0;
+  background: linear-gradient(#0b1525, #1a2c43);
+  border: 1px solid #334761;
+  border-radius: 6px;
+  box-shadow: inset 0 2px 4px #0005;
+  color: #c8d6ed;
+  font-size: .82rem;
+  text-align: center;
+}
+.instruments > div + div { border-left: 1px solid #405068; }
+.instruments dd {
+  margin: 0;
+  color: #ffd184;
+  font: 700 clamp(1rem, 1.4vw, 1.2rem)/1.45 var(--mono);
+  overflow-wrap: anywhere;
+}
+.instruments :is(#position-mm, .supply) { color: #91d6ff; }
+.simulator .status-list dd.open::before {
+  content: "";
+  display: inline-block;
+  vertical-align: .1em;
+  width: .5em;
+  height: .5em;
+  border-radius: 50%;
+  margin-right: .5em;
+  background: currentColor;
+  box-shadow: 0 0 0 3px var(--blue-tint);
+}
+.simulator :is(.controls, .carnot-controls, .play-buttons) button:not([aria-pressed="true"]):not(:active) {
+  box-shadow: inset 0 1px #ffffff38, 0 2px 1px #101b3024;
+}
+.simulator :is(.controls, .carnot-controls, .play-buttons) button:active:not(:disabled) { transform: translateY(1px); }
+.simulator :is(.scene-toolbar button, .viewer button, canvas):focus-visible {
+  outline: 3px solid #ffcf6a;
+  outline-offset: -3px;
+}
+.simulator button:active:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor; }
+.simulator button:disabled { opacity: .68; }
+.simulator :is(.phase-grid, .view-selector, .segmented) button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--blue);
+}
+.motor-2t-simulator .process-button b { color: color-mix(in srgb, var(--phase) 85%, var(--ink)); }
+.simulator .playback { width: 100%; }
+.simulator #phase-count {
+  background: var(--blue-tint);
+  color: var(--blue-hover);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.simulator .sim-toolbar { gap: 10px; }
+.simulator .view-selector { flex: 1 0 100%; }
+.simulator .view-selector button { flex: 1; }
+.simulator .transport:has(#step) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.simulator .transport:has(#step) .speed { grid-column: 1 / -1; }
+.simulator .transport:has(#step) button { min-inline-size: 0; }
+.simulator #playback-duration { margin-top: 5px; font-size: .9rem; }
+
+/* El diagrama y la máquina comparten pantalla sin duplicar controles ni lienzos. */
+html.projecting { scroll-padding-top: 8px; }
+.projecting .site-header { position: static; }
+.projecting .simulator { width: min(1480px, 96%); }
+.projecting .simulator-toolbar { margin-bottom: 10px; }
+.projecting .projection-side { display: grid; gap: 12px; min-width: 0; }
+.projecting .projection-side .phase-panel { margin-top: 0; }
+.projecting .simulator :is(.graph-note, .metric dt, .status-list > div, .status-list dd, .note, .phase-grid button) {
+  font-size: 1rem;
+}
+.projecting .simulator .metric strong { font-size: 1.6rem; }
+@media (min-width: 981px) {
+  .projecting .simulator .graph-layout > .processes { grid-column: 1 / -1; }
+  .projecting .simulator #process-buttons { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .projecting .simulator .workbench { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); align-items: start; }
+  .projecting .simulator :is(#engine, #schematic, #motor-3d) { height: clamp(300px, 45vh, 540px); }
+  .projecting .simulator .card-head { padding-block: 9px; }
+  .projecting .simulator .simulator-tabs button { font-size: 1.05rem; }
+  .projecting .simulator #split-canvas { height: clamp(240px, 38vh, 490px); }
+  .projecting .simulator :is(.split-flow, .split-flow small, .split-flow output) { font-size: 1rem; }
+}
+@media (max-width: 980px) {
+  .projecting .simulator .workbench { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 780px) {
+  .simulator .simulator-toolbar { gap: 2px; margin-bottom: 12px; }
+  .simulator .simulator-tabs { flex: 1 0 100%; justify-content: space-between; gap: 6px; }
+  .simulator .simulator-tabs [role="tab"] { font-size: .875rem; }
+  .simulator .simulator-tabs:has(#tab-carnot) { column-gap: 5px; }
+  .simulator .simulator-tabs:has(#tab-carnot) button { font-size: .83rem; }
+  .simulator .display-actions { margin-inline-start: auto; }
+  .simulator .display-actions #fullscreen span { display: inline; }
+  .simulator :is(.transport, .play-buttons, .display-actions) :is(button, select) { min-height: 44px; }
+  .simulator .transport .speed, .simulator .transport .speed-label { margin: 0; justify-content: space-between; }
+  .simulator .slider { height: 36px; }
+  .simulator .scene-toolbar {
+    position: static;
+    padding: 6px;
+    background: var(--ink);
+    flex-wrap: wrap;
+  }
+  .simulator .scene-toolbar > div { flex-grow: 1; }
+  .simulator .scene-toolbar button { flex: 1; min-height: 38px; }
+  .simulator .viewport { padding-top: 0; }
+  .simulator .camera-help { position: static; padding: 5px; text-align: center; font-size: .78rem; }
+  .simulator .schematic { padding-top: 0; }
+  .simulator .transport:has(#step) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .simulator { padding-top: 16px; }
+  .simulator .simulator-breadcrumb { margin-bottom: 14px; }
+  .simulator :is(.transport, .play-buttons) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .simulator .controls .transport:has(#speed) { grid-template-columns: auto 1fr 1fr 44px; }
+  .simulator .transport :is(.speed, .speed-label) { grid-column: 1 / -1; }
+  .simulator .transport button { padding-inline: 5px; min-inline-size: 0; align-self: stretch; }
+  .simulator .sim-toolbar .playback { gap: 9px 4px; }
+  .simulator .play-buttons { width: 100%; }
+  .simulator .play-buttons #cycle-reset { grid-column: 1 / -1; min-height: 36px; }
+  .simulator .view-selector button { text-wrap: balance; white-space: normal; min-height: 48px; padding: 5px; line-height: 1.25; }
+  .simulator .card-head { flex-wrap: wrap; gap: 8px; }
+  .simulator .cylinder { min-width: 0; }
+  .simulator .position-line output { font-size: .95rem; }
+}
+@media (max-width: 359px) {
+  .simulator .cylinders, .simulator .controls .transport:has(#speed) { grid-template-columns: 1fr 1fr; }
+  .simulator .simulator-tabs { display: grid; grid-template-columns: 1fr 1.2fr 1fr; }
+  .simulator .simulator-tabs button { line-height: 1.2; }
+  .simulator .simulator-tabs:has(#tab-carnot) { grid-template-columns: 1fr 1fr; }
+  .simulator .input-grid, .motor-simulator .metrics, .simulator .compression-calculator .input-grid { grid-template-columns: minmax(0, 1fr); }
+  .simulator .display-actions #fullscreen span { display: none; }
+  .simulator .playback .speed-label { font-size: .81rem; }
+  .simulator .phase-grid button { overflow-wrap: anywhere; }
+  .simulator .transport [data-move] { gap: 4px; font-size: .81rem; }
+}

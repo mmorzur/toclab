@@ -1,9 +1,11 @@
 ---
 layout: simulador
+aula: true
 title: Cilindro de doble efecto
 description: Simulador de neumática e hidráulica con esquema 2D, corte 3D, diagrama espacio–fases y banco de pruebas.
 simulator_class: cilindro-doble-efecto-simulator
 scripts:
+  - ../../js/depth.js
   - ./simulador.js
 ---
   <div class="intro">
@@ -36,7 +38,7 @@ scripts:
             </div>
           </div>
           <canvas width="1050" height="555" id="circuit" role="img" aria-label="Esquema del cilindro y conexiones de la válvula distribuidora" hidden></canvas>
-          <canvas width="1050" height="555" id="view3d" tabindex="0" aria-label="Corte tridimensional interactivo del cilindro" aria-describedby="camera-help"></canvas>
+          <canvas width="1050" height="555" id="view3d" role="img" tabindex="0" aria-label="Corte tridimensional interactivo del cilindro" aria-describedby="camera-help"></canvas>
           <p class="camera-help" id="camera-help">Arrastra o usa las flechas para girar</p>
         </div>
         <div class="legend">
@@ -50,6 +52,7 @@ scripts:
             <button type="button" class="outline" data-move="advance">Avanzar</button>
             <button type="button" class="outline" data-move="retreat">Retroceder</button>
             <button type="button" class="outline" id="pause" disabled>Pausar</button>
+            <button type="button" class="outline" id="step" aria-describedby="step-help">Siguiente paso</button>
             <button type="button" class="outline" id="reset">Reiniciar</button>
             <label class="speed" for="playback-speed">Reproducción
               <select id="playback-speed" aria-describedby="playback-duration">
@@ -64,7 +67,7 @@ scripts:
           <p class="note" id="playback-duration"></p>
           <div class="position-line"><span>Posición del vástago</span><output id="readout" aria-live="off"></output></div>
           <progress id="travel" max="1" value="0" aria-label="Posición relativa del vástago"></progress>
-          <p class="note">El ciclo parte del vástago retraído y enlaza las dos carreras sin espera.</p>
+          <p class="note">El ciclo parte del vástago retraído. <span id="step-help">Siguiente paso lleva al final de la carrera sin animación.</span></p>
         </div>
       </section>
       <section class="card inspector" aria-labelledby="inspector-title">
@@ -76,9 +79,11 @@ scripts:
             <button type="button" class="outline" data-mode="oil" aria-pressed="false">Hidráulica</button>
           </div>
           <p class="note mode-note" id="modeNote"></p>
-          <dl class="status-list">
+          <dl class="instruments">
             <div><dt>Presión en A</dt><dd id="pressureA">—</dd></div>
             <div><dt>Presión en B</dt><dd id="pressureB">—</dd></div>
+          </dl>
+          <dl class="status-list">
             <div><dt>Fuerza de avance</dt><dd id="metricFa">—</dd></div>
             <div><dt>Fuerza de retroceso</dt><dd id="metricFr">—</dd></div>
             <div><dt>Tiempo físico del ciclo</dt><dd id="metricT">—</dd></div>
@@ -116,12 +121,12 @@ scripts:
         <h3 id="results-title">Resultados calculados</h3>
         <p class="note" id="invalidBank" hidden>Corrige los parámetros del cilindro para recuperar los cálculos.</p>
 <div id="results">
-<div class="scroll"><table>
+<div class="scroll" role="region" tabindex="0" aria-label="Resultados de ambas carreras"><table>
 <thead><tr><th scope="col">Magnitud</th><th scope="col">Avance · Cámara A</th><th scope="col">Retroceso · Cámara B</th></tr></thead>
 <tbody id="strokes"></tbody>
 </table></div>
 <h3>Balance por ciclo</h3>
-<div class="scroll"><table>
+<div class="scroll" role="region" tabindex="0" aria-label="Balance por ciclo"><table>
 <thead><tr><th scope="col">Magnitud</th><th scope="col">Sustitución</th><th scope="col">Resultado</th></tr></thead>
 <tbody id="totals"></tbody>
 </table></div>
@@ -150,7 +155,7 @@ scripts:
 </div>
 <p class="note" id="experimentState" style="margin-top:7px" role="status"></p>
 <p id="feedback" role="status"></p>
-<div id="comparison" class="scroll" hidden></div>
+<div id="comparison" class="scroll" role="region" tabindex="0" aria-label="Comparación de los casos A y B" hidden></div>
 </section>
 </section>
 

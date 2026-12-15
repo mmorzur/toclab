@@ -3,6 +3,7 @@
 
   const $ = id => document.getElementById(id);
   const buttons = selector => [...document.querySelectorAll(selector)];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const playbackSelect = $('playback-speed');
   let playbackRate = Number(playbackSelect.value);
   const numbers = Object.fromEntries(['D','d','L','p','Q','n'].map(key => [key, $(key)]));
@@ -38,10 +39,11 @@
   const ctx = canvas.getContext('2d');
   const canvasFont = getComputedStyle(document.body).getPropertyValue('--sans').trim();
   const feed = '#6595ff', out = '#ffc465', dim = '#93a7c7', bright = '#edf4ff';
+  const tones = new Map([feed,out,dim].map(hex => [hex,[1,3,5].map(i => parseInt(hex.slice(i,i+2),16))]));
   let exploringParts = false;
 
   function traceFlow(points, color, count, drawParticle, offset = 0) {
-    if (!result || (phase !== 'running' && phase !== 'paused')) return;
+    if (reducedMotion.matches || !result || (phase !== 'running' && phase !== 'paused')) return;
     const segments = [];
     let length = 0;
     for (let i=1;i<points.length;i++) {
@@ -223,6 +225,7 @@
 
   const view3d = $('view3d');
   const ctx3d = view3d.getContext('2d');
+  const layer = createDepthLayer();
   const initialOrbit = { yaw:-21, pitch:19 };
   const orbit = { ...initialOrbit };
   let view = '3d';
@@ -230,7 +233,10 @@
   function draw3d() {
     const g = ctx3d;
     g.setTransform(1.5,0,0,1.5,0,0);
-    g.fillStyle = '#101b30';
+    const light = g.createRadialGradient(320,130,0,320,130,395);
+    light.addColorStop(0,'#344964');
+    light.addColorStop(1,'#0a1426');
+    g.fillStyle = light;
     g.fillRect(0,0,700,370);
     const yaw = orbit.yaw * Math.PI / 180;
     const pitch = orbit.pitch * Math.PI / 180;
@@ -240,10 +246,16 @@
       const depth = z*cy-x*sy;
       return [317+x*cy+z*sy,181-y*cp+depth*sp,depth*cp+y*sp];
     };
-    const faces = [];
+    // Proyección ortográfica. La profundidad crece hacia el observador.
+    layer.begin(700,370,1.5);
     const face = (points,color) => {
-      const projected = points.map(p => project(...p));
-      faces.push({ projected,color,depth:projected.reduce((sum,p) => sum+p[2],0)/projected.length });
+      const xy = [], reciprocalDepth = [];
+      for (const point of points) {
+        const [x,y,z] = project(...point);
+        xy.push(x,y);
+        reciprocalDepth.push(500+z);
+      }
+      layer.face({xy,reciprocalDepth},color);
     };
     const point = (x,r,a) => [x,r*Math.sin(a),r*Math.cos(a)];
     const steps = 32;
@@ -261,7 +273,9 @@
       }
     }
     function metal(angle, light = 52) {
-      return 'hsl(215 26% ' + (light+16*Math.sin(angle)+12*Math.cos(angle)) + '%)';
+      const a = angle-pitch;
+      const v = 2.2*light + 54*Math.sin(a) + 72*Math.max(0,Math.cos(a-.38))**18;
+      return [v-18,v,v+21];
     }
     const advancing = direction === 'advance';
     const colorA = result ? advancing ? feed : out : dim;
@@ -271,36 +285,47 @@
     const rodRadius = data ? Math.max(4,60*data.d/data.D) : 26;
     const rodEnd = piston+323;
     const shellStart = Math.PI*.43, shellSweep = Math.PI*1.14;
-    const chamberTint = (active,angle) => !result ? '#32445d' :
-      'hsl(' + (active ? '219 53% ' : '32 48% ') + (34+6*Math.sin(angle)) + '%)';
+    const chamberTint = (color,a) => tones.get(color).map(c => c*(.52-.21*Math.sin(a)));
+    const seal = [25,37,54];
     wall(tubeStart,tubeEnd,radius,shellStart,shellSweep,a => metal(a,39));
-    wall(tubeStart,piston,63,shellStart,shellSweep,a => chamberTint(advancing,a));
-    wall(piston+12,tubeEnd,63,shellStart,shellSweep,a => chamberTint(!advancing,a));
+    wall(tubeStart,piston,63,shellStart,shellSweep,a => chamberTint(colorA,a));
+    wall(piston+12,tubeEnd,63,shellStart,shellSweep,a => chamberTint(colorB,a));
     for (const a of [shellStart,shellStart+shellSweep]) {
-      face([point(tubeStart,63,a),point(tubeEnd,63,a),point(tubeEnd,radius,a),point(tubeStart,radius,a)],'#a5b6d0');
+      face([point(tubeStart,63,a),point(tubeEnd,63,a),point(tubeEnd,radius,a),point(tubeStart,radius,a)],[207,223,242]);
     }
     for (const [x1,x2,inner] of [[-229,-215,0],[117,132,rodRadius]]) {
       wall(x1,x2,71,0,tau,a => metal(a,47));
-      cap(x1,71,inner,'#677c9a');
-      cap(x2,71,inner,'#8ba2bf');
+      cap(x1,71,inner,[98,123,151]);
+      cap(x2,71,inner,[148,174,201]);
     }
     wall(piston,piston+13,62,0,tau,a => metal(a,50));
-    wall(piston+2,piston+6,63,0,tau,a => metal(a,35));
-    cap(piston,62,0,'#8ca1c0');
-    cap(piston+13,62,rodRadius,'#a8bcd5');
+    for (const x of [piston+2,piston+9]) wall(x,x+3,63,0,tau,() => seal);
+    cap(piston,62,0,[140,161,190]);
+    cap(piston+13,62,rodRadius,[187,205,225]);
+    const bush = Math.min(67,rodRadius+10);
+    wall(132,139,bush,0,tau,a => metal(a,39));
+    cap(139,bush,rodRadius+3,[167,184,205]);
+    cap(139,rodRadius+3,rodRadius,seal);
     wall(piston+12,rodEnd,rodRadius,0,tau,a => metal(a,66));
-    cap(rodEnd,rodRadius,0,'#d7e5f7');
+    cap(rodEnd,rodRadius,0,[212,230,248]);
+    for (let x=rodEnd-13;x<rodEnd-1;x+=3) wall(x,x+1,rodRadius+.3,0,tau,a => metal(a,36));
     for (const [x,color] of [[-189,colorA],[91,colorB]]) {
       for(let i=0;i<16;i++) {
         const a=tau*i/16,b=tau*(i+1)/16;
-        const port = (y,t) => [x+10*Math.cos(t),y,-21+10*Math.sin(t)];
-        face([port(57,a),port(90,a),port(90,b),port(57,b)],color);
-        face([[x,90,-21],port(90,a),port(90,b)],'#c4d2ec');
+        const port = (y,t,r=10) => [x+r*Math.cos(t),y,-21+r*Math.sin(t)];
+        face([port(57,a),port(90,a),port(90,b),port(57,b)],tones.get(color));
+        face([port(66,a,14),port(77,a,14),port(77,b,14),port(66,b,14)],metal(a,54));
+        for (const [y,r] of [[77,14],[90,10]]) {
+          face([port(y,a,r),port(y,b,r),port(y,b,7),port(y,a,7)],[201,219,240]);
+        }
+        face([[x,90,-21],port(90,a,7),port(90,b,7)],seal);
       }
     }
     const drawParticle = (point,color) => {
       const [x,y,depth] = project(...point);
-      faces.push({particle:[x,y],color,depth});
+      const dot = {xy:[x,y],depth:1/(500+depth),worldRadius:0,alpha:1};
+      layer.sphere({...dot,depth:1/(501+depth),radius:1.75,rgb:[255,248,233]});
+      layer.sphere({...dot,radius:3.65,rgb:tones.get(color)});
     };
     for (const [portX, nearPiston, radius, incoming] of [
       [-189,piston-7,43,advancing],
@@ -313,19 +338,7 @@
         traceFlow(incoming ? points : points.reverse(),color,5,drawParticle,index*.08);
       }
     }
-    for (const {projected,color,particle} of faces.sort((a,b) => a.depth-b.depth)) {
-      if (particle) {
-        paintParticle(g,...particle,color,3.65);
-        continue;
-      }
-      g.beginPath();
-      for (const [index,[x,y]] of projected.entries()) index ? g.lineTo(x,y) : g.moveTo(x,y);
-      g.closePath();
-      g.fillStyle = g.strokeStyle = color;
-      g.lineWidth = .65;
-      g.fill();
-      g.stroke();
-    }
+    layer.composite(g,700,370);
     function annotation(text,x,y,target,color,align) {
       const [px,py] = project(...target);
       g.beginPath();
@@ -488,6 +501,7 @@
     };
     const state = result ? states[phase] : 'Parámetros inválidos';
     if ($('state').textContent !== state) $('state').textContent = state;
+    $('step').disabled = !result;
     $('pause').disabled = !result || !['running','paused'].includes(phase);
     $('pause').textContent = phase === 'paused' ? 'Reanudar' : 'Pausar';
     const p = mode === 'air' ? '1' : 'P', e = mode === 'air' ? (direction === 'advance' ? '3' : '5') : 'T';
@@ -495,8 +509,12 @@
     const routeText = result ? route : 'Revisa los parámetros';
     if ($('route').textContent !== routeText) $('route').textContent = routeText;
     const advancing = direction === 'advance';
-    $('pressureA').textContent = result ? unit(advancing ? data.p : 0,'bar') : '—';
-    $('pressureB').textContent = result ? unit(advancing ? 0 : data.p,'bar') : '—';
+    for (const [id, supply] of [['pressureA', advancing], ['pressureB', !advancing]]) {
+      const reading = result ? unit(supply ? data.p : 0,'bar') : '—';
+      const cell = $(id);
+      if (cell.textContent !== reading) cell.textContent = reading;
+      cell.classList.toggle('supply', !!result && supply);
+    }
   }
 
   function stop() {
@@ -637,7 +655,18 @@
   }
 
   const tabs = buttons('[role=tab]');
+  function pauseMotion() {
+    if (phase !== 'running') return;
+    stop();
+    phase = 'paused';
+    render();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseMotion();
+  });
+
   function selectTab(selected, focus = false) {
+    if (selected.id !== 'tab-sim') pauseMotion();
     for (const tab of tabs) {
       const active = tab === selected;
       tab.setAttribute('aria-selected', String(active));
@@ -673,11 +702,24 @@
   });
   buttons('[data-move]').forEach(button => button.addEventListener('click',() => move(button.dataset.move)));
   $('reset').addEventListener('click',() => { resetMotion(); render(); });
+  $('step').addEventListener('click', () => {
+    if (!result) return;
+    stop();
+    // Desde un extremo comienza la carrera opuesta. A mitad, termina la actual.
+    if (position === 0) {
+      direction = 'advance';
+      elapsed = 0;
+    } else if (position === 1) direction = 'retreat';
+    const forward = direction === 'advance';
+    elapsed += forward ? (1 - position) * result.a.time : position * result.b.time;
+    position = forward ? 1 : 0;
+    cycling = false;
+    phase = 'finished';
+    render();
+  });
   $('pause').addEventListener('click',() => {
-    if (phase === 'running') {
-      stop();
-      phase = 'paused';
-    } else if (phase === 'paused') {
+    if (phase === 'running') return pauseMotion();
+    if (phase === 'paused') {
       phase = 'running';
       request = requestAnimationFrame(tick);
     }

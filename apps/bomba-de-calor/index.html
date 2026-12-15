@@ -1,5 +1,6 @@
 ---
 layout: simulador
+aula: true
 title: Bomba de calor y máquina frigorífica
 description: Simula el circuito de una bomba de calor y una máquina frigorífica. Calcula el COP, el trabajo y los calores para Tecnología e Ingeniería II.
 simulator_class: heat-simulator
@@ -25,14 +26,14 @@ module: ./app.mjs
         <section id="sim" class="card simulation-card" role="tabpanel" aria-labelledby="tab-sim" tabindex="0">
           <div class="section-heading">
             <div><h2 id="sim-view-title">Equipo split reversible</h2><p id="sim-view-subtitle">Compresión de vapor · vista 3D</p></div>
-            <span class="run-status" id="run-status">En pausa</span>
+            <span class="run-status" id="run-status" role="status">En pausa</span>
           </div>
 
           <div class="sim-toolbar">
             <div class="view-selector" role="group" aria-label="Vista del simulador">
               <button type="button" class="button secondary" data-sim-view="split" aria-controls="split-viewer" aria-pressed="true">Equipo split 3D</button>
               <button type="button" class="button secondary" data-sim-view="diagram" aria-controls="viewer" aria-pressed="false">Circuito 2D</button>
-              <button type="button" class="button secondary" data-sim-view="pv" aria-controls="pv-view" aria-pressed="false">Diagramas p-v</button>
+              <button type="button" class="button secondary" data-sim-view="pv" aria-controls="pv-view" aria-pressed="false">Diagramas p‑v</button>
             </div>
             <div class="playback">
               <div class="play-buttons">
@@ -40,6 +41,9 @@ module: ./app.mjs
                 <button type="button" class="button secondary" id="next">Siguiente fase</button>
                 <button type="button" class="button text-button" id="cycle-reset">Reiniciar ciclo</button>
               </div>
+              <label class="speed-label" for="speed">Velocidad visual
+              <select id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+            </label>
               <span id="phase-count">Fase 1 de 4</span>
             </div>
           </div>
@@ -47,6 +51,7 @@ module: ./app.mjs
           <div class="viewer split-viewer" id="split-viewer">
             <div class="viewer-header">
               <span><i class="dot fluid-dot" aria-hidden="true"></i><span id="split-mode">Calefacción</span></span>
+              <output id="split-cop" aria-live="off"></output>
               <button type="button" class="split-reset" id="split-camera-reset">Restablecer vista</button>
             </div>
             <canvas id="split-canvas" tabindex="0" role="img" aria-label="Equipo split reversible en 3D" aria-describedby="split-camera-help split-sign-note">
@@ -73,7 +78,7 @@ module: ./app.mjs
           </div>
 
           <details class="split-details" id="split-details">
-            <summary>Partes del split y convenio de signos</summary>
+            <summary>Identificar piezas en 3D y consultar el convenio de signos</summary>
             <ul class="split-parts">
               <li><strong>1. Batería interior</strong> y ventilador. El aire de la estancia atraviesa la batería y vuelve a la misma estancia.</li>
               <li><strong>2. Batería exterior</strong> y ventilador. Intercambian calor con el aire exterior.</li>
